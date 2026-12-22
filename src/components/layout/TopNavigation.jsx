@@ -1,12 +1,38 @@
-import { Files, History, Home, SquarePen, Sun } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: Home, end: true },
-  { to: '/buat-surat', label: 'Buat Surat', icon: SquarePen },
-  { to: '/draft', label: 'Draft', icon: Files },
-  { to: '/history', label: 'Riwayat', icon: History },
+  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
+  { to: '/buat-surat', label: 'Buat Surat', icon: 'create' },
+  { to: '/draft', label: 'Draft', icon: 'draft' },
+  { to: '/history', label: 'Riwayat', icon: 'history' },
 ]
+
+const ICON_PATHS = {
+  dashboard: '/assets/icons/dashboard.svg',
+  create: '/assets/icons/create.svg',
+  draft: '/assets/icons/draft.svg',
+  history: '/assets/icons/history.svg',
+  darkMode: '/assets/icons/dark-mode.svg',
+}
+
+function ReferenceIcon({ name, className = 'size-5' }) {
+  return (
+    <span
+      className={`${className} shrink-0 bg-current`}
+      style={{
+        maskImage: `url("${ICON_PATHS[name]}")`,
+        maskPosition: 'center',
+        maskRepeat: 'no-repeat',
+        maskSize: 'contain',
+        WebkitMaskImage: `url("${ICON_PATHS[name]}")`,
+        WebkitMaskPosition: 'center',
+        WebkitMaskRepeat: 'no-repeat',
+        WebkitMaskSize: 'contain',
+      }}
+      aria-hidden="true"
+    />
+  )
+}
 
 export function TopNavigation() {
   return (
@@ -14,8 +40,8 @@ export function TopNavigation() {
       <div className="mx-auto flex min-h-20 max-w-[1280px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-3 sm:px-8 lg:px-10">
         <Link
           to="/"
-          aria-label="Portal Surat Dinas"
-          className="flex shrink-0 items-center gap-2"
+          aria-label="SiNadi — Sistem Informasi Nota Dinas"
+          className="flex shrink-0 items-center gap-2.5"
         >
           <img
             src="/assets/kemenimipas-emblem.png"
@@ -23,8 +49,13 @@ export function TopNavigation() {
             className="size-10 object-contain"
           />
           <span className="flex flex-col">
-            <span className="text-sm leading-5 font-semibold text-sky-950">Portal Surat Dinas</span>
-            <span className="text-[10px] leading-3 text-zinc-500">Rutan Kelas IIB Kebumen</span>
+            <span className="text-lg leading-5 font-bold tracking-tight">
+              <span className="text-[#06213e]">Si</span>
+              <span className="text-[#f1be61]">Nadi.</span>
+            </span>
+            <span className="text-[8px] leading-3 text-zinc-700">
+              Sistem Informasi Nota Dinas
+            </span>
           </span>
         </Link>
 
@@ -32,7 +63,7 @@ export function TopNavigation() {
           aria-label="Navigasi utama"
           className="order-3 flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:w-auto sm:justify-center"
         >
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          {NAV_ITEMS.map(({ to, label, icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -46,13 +77,9 @@ export function TopNavigation() {
                 ].join(' ')
               }
             >
-              {({ isActive }) => (
+              {() => (
                 <>
-                  <Icon
-                    className="size-5"
-                    strokeWidth={isActive ? 2.25 : 1.75}
-                    aria-hidden="true"
-                  />
+                  <ReferenceIcon name={icon} />
                   <span>{label}</span>
                 </>
               )}
@@ -63,9 +90,9 @@ export function TopNavigation() {
         <div className="flex shrink-0 items-center gap-4">
           <div
             className="inline-flex items-center gap-2 text-zinc-500"
-            title="Tema terang"
+            title="Mode gelap"
           >
-            <Sun className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            <ReferenceIcon name="darkMode" />
             <span className="hidden text-xs font-medium sm:inline">Light</span>
           </div>
           <div className="flex size-9 items-center justify-center" title="Pengguna">
