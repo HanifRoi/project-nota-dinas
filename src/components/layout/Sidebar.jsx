@@ -10,7 +10,7 @@ const NAV_ITEMS = [
 
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-24 flex-col items-center bg-white px-5 py-8 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.10),0px_1px_2px_-1px_rgba(0,0,0,0.10)]">
+    <aside className="app-sidebar fixed inset-y-0 left-0 z-30 flex w-24 flex-col items-center bg-white px-5 py-8 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.10),0px_1px_2px_-1px_rgba(0,0,0,0.10)]">
       <Link
         to="/"
         aria-label="Portal Surat Dinas"
