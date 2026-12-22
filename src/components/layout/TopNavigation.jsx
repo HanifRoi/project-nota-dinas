@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import { ReferenceIcon } from '../common/ReferenceIcon.jsx'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
@@ -6,33 +7,6 @@ const NAV_ITEMS = [
   { to: '/draft', label: 'Draft', icon: 'draft' },
   { to: '/history', label: 'Riwayat', icon: 'history' },
 ]
-
-const ICON_PATHS = {
-  dashboard: '/assets/icons/dashboard.svg',
-  create: '/assets/icons/create.svg',
-  draft: '/assets/icons/draft.svg',
-  history: '/assets/icons/history.svg',
-  darkMode: '/assets/icons/dark-mode.svg',
-}
-
-function ReferenceIcon({ name, className = 'size-5' }) {
-  return (
-    <span
-      className={`${className} shrink-0 bg-current`}
-      style={{
-        maskImage: `url("${ICON_PATHS[name]}")`,
-        maskPosition: 'center',
-        maskRepeat: 'no-repeat',
-        maskSize: 'contain',
-        WebkitMaskImage: `url("${ICON_PATHS[name]}")`,
-        WebkitMaskPosition: 'center',
-        WebkitMaskRepeat: 'no-repeat',
-        WebkitMaskSize: 'contain',
-      }}
-      aria-hidden="true"
-    />
-  )
-}
 
 export function TopNavigation() {
   return (
@@ -44,8 +18,8 @@ export function TopNavigation() {
           className="flex shrink-0 items-center gap-2.5"
         >
           <img
-            src="/assets/kemenimipas-emblem.png"
-            alt=""
+            src="/assets/sinadi-seal.png"
+            alt="Garuda pada lambang Kementerian Imigrasi dan Pemasyarakatan"
             className="size-10 object-contain"
           />
           <span className="flex flex-col">

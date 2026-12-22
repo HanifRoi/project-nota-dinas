@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
-import { FilePlus2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { DocumentDetailModal } from '../components/dashboard/DocumentDetailModal.jsx'
 import { DraftDocumentsTable } from '../components/draft/DraftDocumentsTable.jsx'
+import { ReferenceIcon } from '../components/common/ReferenceIcon.jsx'
 import { useDocuments } from '../hooks/useDocuments.js'
 import { deleteDocument, DOCUMENT_STATUS } from '../lib/documents.js'
 
@@ -34,7 +34,7 @@ export function DraftPage() {
           className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
         >
           Buat Surat Baru
-          <FilePlus2 className="size-4" aria-hidden="true" />
+          <ReferenceIcon className="size-4" name="create" />
         </Link>
       </header>
 

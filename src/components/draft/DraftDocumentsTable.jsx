@@ -9,6 +9,7 @@ const PAGE_SIZE = 5
 
 const COLUMNS = [
   { key: 'perihal', label: 'Perihal' },
+  { key: 'nomor', label: 'Nomor Surat' },
   { key: 'tujuan', label: 'Tujuan' },
   { key: 'updatedAt', label: 'Terakhir Diubah' },
   { key: 'completeness', label: 'Kelengkapan' },
@@ -16,6 +17,7 @@ const COLUMNS = [
 
 function getSortValue(document, key) {
   if (key === 'perihal') return getDraftPerihal(document)
+  if (key === 'nomor') return document.nomor || ''
   if (key === 'tujuan') return document.tujuan || ''
   if (key === 'updatedAt') return Date.parse(getDraftUpdatedAt(document)) || 0
   return Number(isDraftComplete(document))
@@ -91,15 +93,16 @@ export function DraftDocumentsTable({ documents, onView, onDelete }) {
 
         <div className="mt-3 overflow-x-auto">
           <table
-            className="w-full min-w-[760px] table-fixed border-collapse text-left"
+            className="w-full min-w-[920px] table-fixed border-collapse text-left"
             aria-label="Daftar draft nota dinas"
           >
             <colgroup>
-              <col className="w-[28%]" />
-              <col className="w-[22%]" />
               <col className="w-[20%]" />
+              <col className="w-[21%]" />
+              <col className="w-[19%]" />
               <col className="w-[17%]" />
-              <col className="w-[13%]" />
+              <col className="w-[14%]" />
+              <col className="w-[9%]" />
             </colgroup>
             <thead>
               <tr className="border-b border-zinc-200">
@@ -144,7 +147,7 @@ export function DraftDocumentsTable({ documents, onView, onDelete }) {
             <tbody>
               {pageDocuments.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-2 py-12 text-center">
+                  <td colSpan={6} className="px-2 py-12 text-center">
                     <p className="text-sm font-medium text-gray-950">
                       {query.trim() ? 'Draft tidak ditemukan' : 'Belum ada draft'}
                     </p>
@@ -161,8 +164,10 @@ export function DraftDocumentsTable({ documents, onView, onDelete }) {
                   return (
                     <tr key={document.id} className="border-b border-zinc-100 last:border-0 hover:bg-neutral-50">
                       <td className="px-2 py-4 align-middle text-xs leading-5 break-words text-gray-950">
-                        <span className="font-medium">{getDraftPerihal(document)}</span>
-                        <span className="mt-0.5 block text-[11px] text-zinc-500">{document.nomor}</span>
+                        {getDraftPerihal(document)}
+                      </td>
+                      <td className="px-2 py-4 align-middle text-xs leading-5 break-words text-gray-950">
+                        {document.nomor || '—'}
                       </td>
                       <td className="px-2 py-4 align-middle text-xs leading-5 break-words text-gray-950">
                         {document.tujuan || '—'}
