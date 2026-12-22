@@ -46,8 +46,8 @@ export function TopNavigation() {
                 [
                   'inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:px-4',
                   isActive
-                    ? 'bg-slate-700/10 text-slate-700'
-                    : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700',
+                    ? 'bg-[#374957]/10 text-[#374957]'
+                    : 'text-[#808080] hover:bg-zinc-100 hover:text-[#374957]',
                 ].join(' ')
               }
             >

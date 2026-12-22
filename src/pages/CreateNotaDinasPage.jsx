@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
-import { FileDown, Printer, RotateCcw, Save } from 'lucide-react'
+import { FileDown, RotateCcw, Save } from 'lucide-react'
+import { ReferenceIcon } from '../components/common/ReferenceIcon.jsx'
 import { DynamicListEditor } from '../components/create/DynamicListEditor.jsx'
 import { FormCard } from '../components/create/FormCard.jsx'
 import { PetugasEditor } from '../components/create/PetugasEditor.jsx'
@@ -65,7 +66,7 @@ function CreateNotaDinasForm({ docId }) {
             onClick={form.handlePrint}
             className={`${actionButtonClass} border border-zinc-200 bg-white text-gray-950 hover:bg-zinc-50`}
           >
-            <Printer className="size-4" aria-hidden="true" />
+            <ReferenceIcon className="size-4" name="print" />
             Cetak / Simpan PDF
           </button>
         </div>

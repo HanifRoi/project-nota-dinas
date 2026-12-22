@@ -4,6 +4,7 @@ const ICON_PATHS = {
   draft: '/assets/icons/draft.svg',
   history: '/assets/icons/history.svg',
   darkMode: '/assets/icons/dark-mode.svg',
+  print: '/assets/icons/print.svg',
 }
 
 export function ReferenceIcon({ name, className = 'size-5' }) {
