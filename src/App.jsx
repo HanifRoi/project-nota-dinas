@@ -1,11 +1,23 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AppLayout } from './layouts/AppLayout.jsx'
+import { DashboardPage } from './pages/DashboardPage.jsx'
+import { CreateNotaDinasPage } from './pages/CreateNotaDinasPage.jsx'
+import { DraftPage } from './pages/DraftPage.jsx'
+import { HistoryPage } from './pages/HistoryPage.jsx'
+
 function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-50 p-6">
-      <div className="rounded-3xl bg-white px-8 py-6 shadow-sm">
-        <h1 className="text-2xl font-semibold text-gray-950">Portal Surat Dinas</h1>
-        <p className="mt-1 text-sm text-zinc-700">Rutan Kelas IIB Kebumen</p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="buat-surat" element={<CreateNotaDinasPage />} />
+          <Route path="draft" element={<DraftPage />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
