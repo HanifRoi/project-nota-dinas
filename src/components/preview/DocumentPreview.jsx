@@ -78,14 +78,27 @@ export function DocumentPreview({ data }) {
             <div>DIREKTORAT JENDERAL PEMASYARAKATAN</div>
             <div>KANTOR WILAYAH JAWA TENGAH</div>
             <div>RUMAH TAHANAN NEGARA KELAS IIB KEBUMEN</div>
-            <div className="lh-empty">&nbsp;</div>
-            <div>NOTA DINAS</div>
-            <div className="lh-normal">Nomor: {nomor}</div>
+            <div className="lh-address">
+              Jalan Soekarno-Hatta No. 163 Kebumen, Kode Pos 54311
+            </div>
+            <div className="lh-address">
+              Telp. (0287) 381622 Fax. (0287) 383764 | Email: rutankbm163@yahoo.com
+            </div>
           </div>
+          <div className="rule-thick" />
+          <div className="doc-title">NOTA DINAS</div>
 
           <div className="hdrblock">
             <div className="hrow">
-              <span>Yth</span>
+              <span>Nomor</span>
+              <span>:</span>
+              <div className="hval nomor-line">
+                <span>{nomor}</span>
+                <span className="nomor-date">{data.tanggal.trim()}</span>
+              </div>
+            </div>
+            <div className="hrow">
+              <span>Yth.</span>
               <span>:</span>
               <div className="yth-list">
                 {yth.map((item, i) => (
@@ -98,19 +111,18 @@ export function DocumentPreview({ data }) {
             {[
               ['Dari', data.dari],
               ['Sifat', data.sifat],
-              ['Hal', data.hal],
               ['Lampiran', data.lampiran],
-              ['Tanggal', data.tanggal],
-            ].map(([label, value]) => (
+              ['Hal', data.hal, true],
+            ].map(([label, value, bold]) => (
               <div className="hrow" key={label}>
                 <span>{label}</span>
                 <span>:</span>
-                <span className="hval">{value.trim()}</span>
+                <span className={`hval${bold ? ' hval-bold' : ''}`}>{value.trim()}</span>
               </div>
             ))}
           </div>
 
-          <div className="rule" />
+          <div className="rule-thin" />
 
           <p className="body after">
             Menindaklanjuti surat {data.surat_dari.trim()} Nomor {data.surat_nomor.trim()} tanggal{' '}

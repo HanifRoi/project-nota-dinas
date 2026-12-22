@@ -38,15 +38,26 @@
   font-weight: 700;
   line-height: 18.63pt;
 }
-.doc-pages .page .lh .lh-empty {
+.doc-pages .page .lh > div.lh-address {
+  margin-top: 0;
+  font-size: 10pt;
   font-weight: 400;
+  line-height: 12pt;
 }
-.doc-pages .page .lh .lh-normal {
-  font-weight: 400;
+.doc-pages .page .rule-thick {
+  height: 0;
+  margin: 4pt 1.46cm 0 1.5cm;
+  border-top: 2pt solid #000;
+}
+.doc-pages .page .doc-title {
+  margin: 10pt 1.46cm 0 1.5cm;
+  text-align: center;
+  font-weight: 700;
+  line-height: 18.63pt;
 }
 
 .doc-pages .page .hdrblock {
-  margin: 0 1.46cm 0 1.5cm;
+  margin: 2pt 1.46cm 0 1.5cm;
 }
 .doc-pages .page .hrow {
   display: grid;
@@ -56,16 +67,29 @@
 .doc-pages .page .hval {
   white-space: pre-line;
 }
+.doc-pages .page .hval-bold {
+  font-weight: 700;
+}
+.doc-pages .page .nomor-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12pt;
+}
+.doc-pages .page .nomor-date {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .doc-pages .page .yth-item {
   padding-left: 0.6cm;
   text-indent: -0.6cm;
   white-space: pre-line;
 }
 
-.doc-pages .page .rule {
-  height: 20.7pt;
-  margin: 3.4pt 1.46cm 0 1.5cm;
-  border-bottom: 1.5pt solid #000;
+.doc-pages .page .rule-thin {
+  height: 0;
+  margin: 4pt 1.46cm 10pt 1.5cm;
+  border-top: 0.75pt solid #7f7f7f;
 }
 
 .doc-pages .page .body {
