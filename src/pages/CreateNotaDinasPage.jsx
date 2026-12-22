@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { FileDown, RotateCcw, Save } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { ReferenceIcon } from '../components/common/ReferenceIcon.jsx'
 import { DynamicListEditor } from '../components/create/DynamicListEditor.jsx'
 import { FormCard } from '../components/create/FormCard.jsx'
@@ -12,6 +12,9 @@ import { useNotaDinasForm } from '../hooks/useNotaDinasForm.js'
 
 const actionButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-default disabled:opacity-60'
+
+const highlightedActionButtonClass =
+  'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition-colors disabled:cursor-default disabled:opacity-60'
 
 function CreateNotaDinasForm({ docId }) {
   const form = useNotaDinasForm(docId)
@@ -47,24 +50,24 @@ function CreateNotaDinasForm({ docId }) {
           <button
             type="button"
             onClick={form.handleSaveDraft}
-            className={`${actionButtonClass} border border-amber-300 bg-amber-400/10 text-amber-600 hover:bg-amber-400/20`}
+            className={`${highlightedActionButtonClass} bg-[#df8718] hover:bg-[#c97612]`}
           >
-            <Save className="size-4" aria-hidden="true" />
+            <ReferenceIcon className="size-4" name="draft" />
             Simpan Draft
           </button>
           <button
             type="button"
             onClick={form.handleDownload}
             disabled={form.busy}
-            className={`${actionButtonClass} bg-sky-950 text-white hover:bg-sky-900`}
+            className={`${highlightedActionButtonClass} bg-[#06213e] hover:bg-[#0b3158]`}
           >
-            <FileDown className="size-4" aria-hidden="true" />
+            <ReferenceIcon className="size-4" name="download" />
             {form.busy ? 'Menyiapkan…' : 'Unduh Word (.docx)'}
           </button>
           <button
             type="button"
             onClick={form.handlePrint}
-            className={`${actionButtonClass} border border-zinc-200 bg-white text-gray-950 hover:bg-zinc-50`}
+            className={`${highlightedActionButtonClass} bg-[#108461] hover:bg-[#0b7052]`}
           >
             <ReferenceIcon className="size-4" name="print" />
             Cetak / Simpan PDF

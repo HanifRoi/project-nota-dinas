@@ -5,6 +5,7 @@ const ICON_PATHS = {
   history: '/assets/icons/history.svg',
   darkMode: '/assets/icons/dark-mode.svg',
   print: '/assets/icons/print.svg',
+  download: '/assets/icons/download.svg',
 }
 
 export function ReferenceIcon({ name, className = 'size-5' }) {
