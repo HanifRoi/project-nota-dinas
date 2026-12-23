@@ -119,7 +119,7 @@ export function useNotaDinasForm(docId, document) {
     const id = currentDocId ?? createDocumentId()
     const documentData = {
       id,
-      nomor: data.nomor.trim() || 'Tanpa Nomor',
+      nomor: data.nomor.trim() || (status === DOCUMENT_STATUS.TERCETAK ? '' : 'Tanpa Nomor'),
       jenis: 'Nota Dinas',
       tujuan: yth.join(', ') || '—',
       tanggal: parseTanggal(data.tanggal),
@@ -222,26 +222,19 @@ export function useNotaDinasForm(docId, document) {
     }
 
     const missing = getMissingNotaDinasFields(data)
-    if (missing.length > 0) {
-      window.print()
-      setFeedback({
-        type: 'warning',
-        title: 'Salinan sementara dicetak',
-        description: 'Data belum lengkap, jadi surat ini tidak disimpan ke Riwayat.',
-        confirmLabel: 'Tutup',
-      })
-      return
-    }
-
     setBusy(true)
     setFeedback(null)
     try {
       await persistDocument(DOCUMENT_STATUS.TERCETAK)
       window.print()
       setFeedback({
-        type: 'success',
-        title: 'Dokumen siap dicetak',
-        description: 'Dokumen tersimpan di Riwayat. Jika belum dicetak, kamu bisa mencetaknya kapan saja dari halaman Riwayat.',
+        type: missing.length > 0 ? 'warning' : 'success',
+        title: missing.length > 0 ? 'Surat tersimpan dengan data belum lengkap' : 'Dokumen siap dicetak',
+        description:
+          missing.length > 0
+            ? 'Surat sudah masuk Riwayat dengan status Tercetak. Jika perlu melengkapi atau mengubah isinya, buat koreksi dari Riwayat.'
+            : 'Dokumen tersimpan di Riwayat. Jika belum dicetak, kamu bisa mencetaknya kapan saja dari halaman Riwayat.',
+        details: missing.length > 0 ? missing : undefined,
         confirmLabel: 'Selesai',
       })
     } catch (err) {
@@ -267,7 +260,7 @@ export function useNotaDinasForm(docId, document) {
       setFeedback({
         type: 'warning',
         title: 'Data belum lengkap',
-        description: 'Lengkapi bagian berikut sebelum mencetak atau menyimpan PDF:',
+        description: 'Isian yang kosong akan ditandai. Surat tetap bisa dicetak dan disimpan ke Riwayat:',
         details: missing,
         confirmLabel: 'Saya mengerti',
         continueLabel: 'Tetap Cetak',

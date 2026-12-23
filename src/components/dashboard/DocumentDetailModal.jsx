@@ -51,7 +51,7 @@ export function DocumentDetailModal({ document, onClose, showEditAction }) {
         <dl className="mt-5 flex flex-col gap-3 text-sm">
           <div>
             <dt className="text-xs text-zinc-500">Nomor Surat</dt>
-            <dd className="font-medium break-words text-gray-950">{document.nomor}</dd>
+            <dd className="font-medium break-words text-gray-950">{document.nomor || '—'}</dd>
           </div>
           <div>
             <dt className="text-xs text-zinc-500">Tujuan</dt>

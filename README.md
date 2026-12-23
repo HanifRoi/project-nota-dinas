@@ -90,8 +90,9 @@ Alur simpan dari halaman Buat Nota Dinas:
 - **Unduh Word** → membuat file `.docx`; dapat digunakan sebagai draf meski isian belum lengkap.
 - **Cetak / Simpan PDF** → menyimpan dokumen ke Riwayat lalu membuka dialog cetak browser.
   Dokumen berstatus **Tercetak** tetap bisa dicetak atau diunduh ulang tanpa mengubah arsip.
-  Jika isian belum lengkap, Word diunduh atau PDF dicetak sebagai salinan sementara tanpa
-  mengubah status menjadi **Tercetak**.
+  Jika isian belum lengkap, PDF tetap dapat dicetak dan surat tetap masuk Riwayat sebagai
+  **Tercetak**; gunakan aksi koreksi dari Riwayat untuk melengkapi atau memperbaiki isinya.
+  Word yang belum lengkap tetap menjadi unduhan sementara dan tidak masuk Riwayat.
 - Draft diperbarui berdasarkan ID; surat terbit tidak diubah. Cetak ulang memakai arsip yang sama.
 
 ## Struktur proyek

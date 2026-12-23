@@ -115,7 +115,7 @@ export async function generateDocx(d) {
       const signatureTableStart = documentXml.lastIndexOf('<w:tbl', signatureTokenIndex)
       if (signatureTableStart >= 0) {
         const signatureSpacer =
-          '<w:p><w:pPr><w:spacing w:before="240" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
+          '<w:p><w:pPr><w:spacing w:before="720" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
         documentXml =
           documentXml.slice(0, signatureTableStart) +
           signatureSpacer +

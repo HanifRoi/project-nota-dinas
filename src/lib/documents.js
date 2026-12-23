@@ -197,7 +197,7 @@ export function getDocumentStats(documents) {
   return {
     tercetak,
     draft,
-    latestNomor: latest?.nomor ?? '—',
+    latestNomor: latest?.nomor || '—',
   }
 }
 

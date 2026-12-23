@@ -44,7 +44,7 @@ export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
               Buat surat koreksi
             </h2>
             <p className="mt-1 break-words text-sm font-medium text-zinc-700">
-              {action.document.nomor}
+              {action.document.nomor || '—'}
             </p>
           </div>
           <button

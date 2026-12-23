@@ -52,7 +52,7 @@ export function RecentDocumentsTable({ documents, onView }) {
               recentDocuments.map((doc) => (
                 <tr key={doc.id} className="transition-colors hover:bg-neutral-50">
                   <td className="px-2 py-3 align-middle text-xs leading-4 break-words text-gray-950">
-                    {doc.nomor}
+                    {doc.nomor || '—'}
                   </td>
                   <td className="px-2 py-3 align-middle text-xs leading-4 break-words text-gray-950">
                     {doc.tujuan || '—'}
