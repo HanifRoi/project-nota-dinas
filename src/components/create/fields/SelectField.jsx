@@ -1,6 +1,6 @@
 import { hintClass, inputClass, labelClass } from '../fieldStyles.js'
 
-export function SelectField({ label, value, options, onChange, hint }) {
+export function SelectField({ label, value, options, onChange, hint, placeholder }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className={labelClass}>{label}</span>
@@ -9,6 +9,11 @@ export function SelectField({ label, value, options, onChange, hint }) {
         onChange={(event) => onChange(event.target.value)}
         className={inputClass}
       >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
         {options.map((option) => (
           <option key={option} value={option}>
             {option}

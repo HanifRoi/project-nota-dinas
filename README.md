@@ -7,18 +7,23 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 
 ### Dashboard (`/`)
 - Tiga kartu ringkasan: jumlah surat tercetak, surat di draft, dan nomor surat terakhir.
-- Tabel **Dokumen Terkini** dengan sorting per kolom, pagination 5 baris, dan badge status
-  (`Tercetak`, `Draft`, `Error`).
-- Modal detail dokumen dengan tombol **Buka di Form**.
-- Hapus dokumen dengan konfirmasi.
+- Tabel **Dokumen Terkini** menampilkan maksimal lima dokumen terbaru tanpa pagination.
+- Ikon detail membuka informasi dokumen; draft dapat dilanjutkan dari halaman Draft.
+- Penghapusan draft tersedia dari halaman Draft, bukan Dashboard.
 
 ### Buat Nota Dinas (`/buat-surat`)
 - Form lengkap: identitas surat, daftar Yth yang bisa ditambah/diurutkan/dihapus, isi surat,
   susunan acara (Lampiran I), susunan petugas (Lampiran II), dan blok tanda tangan.
 - Pratinjau A4 tiga halaman yang diperbarui langsung mengikuti isian.
 - **Simpan Draft**, **Unduh Word (.docx)**, dan **Cetak / Simpan PDF**.
-- Auto-save isian terakhir di perangkat, serta tombol untuk mengembalikan form ke contoh awal.
+- Form baru dimulai kosong dengan placeholder petunjuk; **Reset Form** mengosongkan isian.
+- Draft tersimpan setelah pengguna memilih **Simpan Draft**.
 - Membuka dokumen tersimpan lewat `/buat-surat?doc=<id>`.
+- Cetak ulang atau unduh ulang dilakukan dari aksi dokumen di Riwayat; surat terbit tidak diedit.
+
+### Riwayat
+- Menampilkan arsip dokumen terbit, dengan aksi detail, Word, PDF, dan koreksi tertaut.
+- Penandaan pembatalan belum tersedia di SiNadi karena proses resminya berada di luar aplikasi.
 
 ### Dokumen Word & PDF
 - Dua template Word: dengan blok tanda tangan (memuat token `${ttd_pengirim}` untuk e-sign,
@@ -32,12 +37,11 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 | Modul | Status | Keterangan |
 | --- | --- | --- |
 | App shell & navigasi | Selesai | Sidebar, layout, routing |
-| Dashboard | Selesai | Statistik, tabel, modal detail, hapus |
-| Buat Nota Dinas | Selesai | Form, pratinjau, simpan draft, unduh Word, cetak PDF |
-| Penyimpanan lokal | Selesai | `localStorage`, sementara sebelum Supabase |
-| Halaman Draft | Belum | Route `/draft` masih placeholder |
-| Halaman History | Belum | Route `/history` masih placeholder |
-| Supabase (auth, database, storage) | Belum | Rencana: tabel surat dengan kolom `data` jsonb dan RLS |
+| Dashboard | Selesai | Statistik, lima dokumen terbaru, modal detail |
+| Buat Nota Dinas | Selesai | Form kosong, pratinjau, simpan draft, unduh Word, cetak PDF |
+| Penyimpanan data | Selesai | Supabase Auth, Database, dan Row Level Security |
+| Halaman Draft | Selesai | Lanjutkan dan hapus draft |
+| Halaman Riwayat | Selesai | Arsip tetap, cetak ulang, ekspor Word/PDF, koreksi tertaut |
 | Jenis surat lain | Belum | Undangan, Keterangan, Tugas |
 | Dark mode | Belum | Tombol Light di sidebar baru berupa indikator |
 
@@ -63,34 +67,26 @@ npm run lint     # cek ESLint
 
 | Route | Halaman | Keterangan |
 | --- | --- | --- |
-| `/` | Dashboard | Statistik, tabel dokumen terkini, modal detail, hapus |
+| `/` | Dashboard | Statistik, lima dokumen terbaru, modal detail |
 | `/buat-surat` | Buat Nota Dinas | Form, pratinjau A4, aksi simpan/unduh/cetak |
 | `/buat-surat?doc=<id>` | Buat Nota Dinas | Membuka data dokumen tersimpan ke dalam form |
-| `/draft` | Draft | Placeholder, menyusul |
-| `/history` | History | Placeholder, menyusul |
+| `/draft` | Draft | Daftar draft, lanjutkan, dan hapus |
+| `/history` | Riwayat | Daftar arsip, cetak ulang, ekspor, dan koreksi |
 
 ## Penyimpanan data
 
-Data masih disimpan di sisi browser:
+Data dokumen dan akun disimpan di Supabase. Form baru dimulai kosong; isian hanya masuk ke database setelah pengguna memilih **Simpan Draft**, mengunduh Word, atau membuka dialog cetak.
 
-- `nota-dinas:documents:v1` — daftar dokumen untuk dashboard dan halaman lainnya. Jika belum
-  ada, aplikasi mengisi 7 dokumen contoh.
-  ```js
-  {
-    id, nomor, jenis, tujuan, tanggal, status, data, createdAt, updatedAt
-  }
-  ```
-  - `status`: `Tercetak` | `Draft` | `Error`
-  - `tanggal`: ISO `YYYY-MM-DD`
-  - `data`: salinan isian form untuk membuka kembali dokumen
-- `nodin-draft-v1` — isian terakhir form Buat Nota Dinas.
+- `documents` — tabel Supabase untuk data Nota Dinas dan metadata arsip.
+- `document_cancellations` — catatan lama yang sudah tersimpan tetap ditampilkan; pencatatan baru
+  melalui UI dinonaktifkan sampai prosedur pembatalan ditentukan.
 
 Alur simpan dari halaman Buat Nota Dinas:
 
 - **Simpan Draft** → menyimpan dokumen berstatus `Draft`.
 - **Unduh Word** → membuat file `.docx` lalu menandai dokumen sebagai `Tercetak`.
 - **Cetak / Simpan PDF** → menandai dokumen sebagai `Tercetak`, lalu membuka dialog cetak browser.
-- Dokumen dengan ID yang sama akan diperbarui, bukan diduplikasi.
+- Draft diperbarui berdasarkan ID; surat terbit tidak diubah. Cetak ulang memakai arsip yang sama.
 
 ## Struktur proyek
 

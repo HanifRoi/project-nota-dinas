@@ -29,8 +29,18 @@ export function SignatureSection({
 
       {active && (
         <div className="mt-1 flex flex-col gap-3 border-t border-dashed border-zinc-200 pt-3">
-          <TextField label="Jabatan penanda tangan" value={jabatan} onChange={onJabatanChange} />
-          <TextField label="Nama penanda tangan" value={nama} onChange={onNamaChange} />
+          <TextField
+            label="Jabatan penanda tangan"
+            value={jabatan}
+            onChange={onJabatanChange}
+            placeholder="Contoh: Kepala Rutan"
+          />
+          <TextField
+            label="Nama penanda tangan"
+            value={nama}
+            onChange={onNamaChange}
+            placeholder="Nama lengkap"
+          />
         </div>
       )}
     </FormCard>

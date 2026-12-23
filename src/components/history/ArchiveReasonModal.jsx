@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, FilePenLine, X } from 'lucide-react'
+import { FilePenLine, X } from 'lucide-react'
 
 export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
   const [reason, setReason] = useState('')
-  const isCorrection = action?.type === 'correction'
-  const title = isCorrection ? 'Buat surat koreksi' : 'Batalkan surat'
 
   useEffect(() => {
     if (!action) return undefined
@@ -17,7 +15,6 @@ export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
 
   if (!action) return null
 
-  const Icon = isCorrection ? FilePenLine : AlertTriangle
   const validReason = reason.trim().length >= 10
 
   const handleSubmit = (event) => {
@@ -39,12 +36,12 @@ export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start gap-4">
-          <div className={`flex size-12 shrink-0 items-center justify-center rounded-full ${isCorrection ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-700'}`}>
-            <Icon className="size-6" aria-hidden="true" />
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-800">
+            <FilePenLine className="size-6" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
             <h2 id="archive-action-title" className="text-lg font-semibold text-gray-950">
-              {title}
+              Buat surat koreksi
             </h2>
             <p className="mt-1 break-words text-sm font-medium text-zinc-700">
               {action.document.nomor}
@@ -62,14 +59,14 @@ export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
         </div>
 
         <p className="mt-5 text-sm leading-6 text-zinc-600">
-          {isCorrection
-            ? 'Surat asli tidak akan diubah. Salinan akan dibuka sebagai draft baru dan ditautkan ke surat ini. Setelah surat pengganti diterbitkan, riwayat akan menandai surat asli sebagai dikoreksi.'
-            : 'Surat terbit tidak dihapus. Pembatalan akan dicatat permanen bersama alasan, dan surat tetap terlihat di riwayat.'}
+          Surat asli tidak akan diubah. Salinan akan dibuka sebagai draft baru dan ditautkan ke surat
+          ini. Setelah surat pengganti diterbitkan, riwayat akan menandai surat asli sebagai
+          dikoreksi.
         </p>
 
         <form className="mt-5" onSubmit={handleSubmit}>
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-zinc-800">
-            Alasan {isCorrection ? 'koreksi' : 'pembatalan'}
+            Alasan koreksi
             <textarea
               autoFocus
               required
@@ -77,11 +74,7 @@ export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
               rows={4}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder={
-                isCorrection
-                  ? 'Jelaskan bagian yang perlu dikoreksi…'
-                  : 'Jelaskan alasan surat dibatalkan…'
-              }
+              placeholder="Jelaskan bagian yang perlu dikoreksi…"
               disabled={busy}
               className="w-full resize-y rounded-xl border border-zinc-300 px-3 py-2.5 text-sm font-normal text-gray-950 outline-none transition focus:border-sky-800 focus:ring-2 focus:ring-sky-800/15 disabled:bg-zinc-50"
             />
@@ -100,13 +93,11 @@ export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
             <button
               type="submit"
               disabled={!validReason || busy}
-              className={`rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 ${isCorrection ? 'bg-sky-900 hover:bg-sky-800' : 'bg-red-700 hover:bg-red-800'}`}
+              className="rounded-lg bg-sky-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy
                 ? 'Menyimpan…'
-                : isCorrection
-                  ? 'Buat Draft Koreksi'
-                  : 'Catat Pembatalan'}
+                : 'Buat Draft Koreksi'}
             </button>
           </div>
         </form>

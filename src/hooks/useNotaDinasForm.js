@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { DEFAULT_DATA, PETUGAS_LABELS } from '../lib/defaults.js'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { EMPTY_DATA, PETUGAS_LABELS } from '../lib/defaults.js'
 import {
   DOCUMENT_STATUS,
   createDocumentId,
@@ -12,33 +13,22 @@ import { getErrorMessage } from '../lib/errors.js'
 import { cleanList, downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
 import { getMissingNotaDinasFields, SIFAT_OPTIONS } from '../lib/validateNotaDinas.js'
 
-const STORAGE_KEY = 'nodin-draft-v1'
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 export function normalizeFormData(raw) {
   const source = raw && typeof raw === 'object' ? raw : {}
   return {
-    ...DEFAULT_DATA,
+    ...EMPTY_DATA,
     ...source,
-    sifat: SIFAT_OPTIONS.includes(source.sifat) ? source.sifat : DEFAULT_DATA.sifat,
-    yth: Array.isArray(source.yth) ? source.yth : DEFAULT_DATA.yth,
-    acara: Array.isArray(source.acara) ? source.acara : DEFAULT_DATA.acara,
+    sifat: SIFAT_OPTIONS.includes(source.sifat) ? source.sifat : EMPTY_DATA.sifat,
+    yth: Array.isArray(source.yth) ? source.yth : [...EMPTY_DATA.yth],
+    acara: Array.isArray(source.acara) ? source.acara : [...EMPTY_DATA.acara],
     petugas: PETUGAS_LABELS.map((_, index) =>
       typeof source.petugas?.[index] === 'string'
         ? source.petugas[index]
-        : DEFAULT_DATA.petugas[index],
+        : '',
     ),
   }
-}
-
-function loadDraft() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return normalizeFormData(JSON.parse(raw))
-  } catch {
-    /* localStorage tidak tersedia / rusak -> pakai default */
-  }
-  return DEFAULT_DATA
 }
 
 function loadInitialState(docId, document) {
@@ -50,39 +40,35 @@ function loadInitialState(docId, document) {
       }
       return {
         data: normalizeFormData({
-          ...DEFAULT_DATA,
-          nomor: doc.nomor || DEFAULT_DATA.nomor,
-          tanggal: doc.tanggal ? formatTanggal(doc.tanggal) : DEFAULT_DATA.tanggal,
+          ...EMPTY_DATA,
+          nomor: doc.nomor || '',
+          tanggal: doc.tanggal ? formatTanggal(doc.tanggal) : '',
           yth: doc.tujuan
             ? doc.tujuan
                 .split(',')
                 .map((item) => item.trim())
                 .filter(Boolean)
-            : DEFAULT_DATA.yth,
+            : [...EMPTY_DATA.yth],
         }),
         currentDocId: doc.id,
       }
     }
   }
-  return { data: loadDraft(), currentDocId: null }
+  return { data: normalizeFormData(EMPTY_DATA), currentDocId: null }
 }
 
 export function useNotaDinasForm(docId, document) {
+  const navigate = useNavigate()
   const [initial] = useState(() => loadInitialState(docId, document))
   const [data, setData] = useState(initial.data)
   const [currentDocId, setCurrentDocId] = useState(initial.currentDocId)
+  const [documentStatus, setDocumentStatus] = useState(
+    initial.currentDocId ? document?.status ?? DOCUMENT_STATUS.DRAFT : DOCUMENT_STATUS.DRAFT,
+  )
   const [correctionOfId] = useState(document?.correctionOfId ?? null)
   const [correctionReason] = useState(document?.correctionReason ?? null)
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState(null)
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-    } catch {
-      /* abaikan */
-    }
-  }, [data])
 
   const patch = (key, value) => {
     setData((current) => ({ ...current, [key]: value }))
@@ -123,9 +109,8 @@ export function useNotaDinasForm(docId, document) {
     }))
   }
 
-  const resetToDefault = () => {
-    setData(DEFAULT_DATA)
-    if (!correctionOfId) setCurrentDocId(null)
+  const resetToBlank = () => {
+    setData(normalizeFormData(EMPTY_DATA))
     setFeedback(null)
   }
 
@@ -151,10 +136,27 @@ export function useNotaDinasForm(docId, document) {
       saved = await updateDocument({ ...documentData, id: saved.id, status })
     }
     setCurrentDocId(saved.id)
+    setDocumentStatus(saved.status)
     return saved
   }
 
+  const showIssuedDocumentNotice = () => {
+    setFeedback({
+      type: 'warning',
+      title: 'Surat sudah tersimpan di Riwayat',
+      description:
+        'Untuk mencetak salinan lagi atau mengunduh Word, buka Riwayat dan pilih aksi pada surat ini. Jika isi surat perlu diubah, buat koreksi dari Riwayat. Arsip yang sudah terbit tidak diubah.',
+      confirmLabel: 'Buka Riwayat',
+      onConfirm: () => navigate('/history'),
+    })
+  }
+
   const handleSaveDraft = async () => {
+    if (documentStatus === DOCUMENT_STATUS.TERCETAK) {
+      showIssuedDocumentNotice()
+      return
+    }
+
     setBusy(true)
     setFeedback(null)
     try {
@@ -178,6 +180,11 @@ export function useNotaDinasForm(docId, document) {
   }
 
   const handleDownload = async () => {
+    if (documentStatus === DOCUMENT_STATUS.TERCETAK) {
+      showIssuedDocumentNotice()
+      return
+    }
+
     const missing = getMissingNotaDinasFields(data)
     if (missing.length > 0) {
       setFeedback({
@@ -215,6 +222,11 @@ export function useNotaDinasForm(docId, document) {
   }
 
   const confirmPrint = async () => {
+    if (documentStatus === DOCUMENT_STATUS.TERCETAK) {
+      showIssuedDocumentNotice()
+      return
+    }
+
     setBusy(true)
     setFeedback(null)
     try {
@@ -239,6 +251,11 @@ export function useNotaDinasForm(docId, document) {
   }
 
   const handlePrint = () => {
+    if (documentStatus === DOCUMENT_STATUS.TERCETAK) {
+      showIssuedDocumentNotice()
+      return
+    }
+
     const missing = getMissingNotaDinasFields(data)
     if (missing.length > 0) {
       setFeedback({
@@ -268,6 +285,7 @@ export function useNotaDinasForm(docId, document) {
     currentDocId,
     correctionOfId,
     correctionReason,
+    issued: documentStatus === DOCUMENT_STATUS.TERCETAK,
     busy,
     feedback,
     closeFeedback: () => setFeedback(null),
@@ -277,7 +295,7 @@ export function useNotaDinasForm(docId, document) {
     removeListItem,
     moveListItem,
     setPetugas,
-    resetToDefault,
+    resetToBlank,
     handleSaveDraft,
     handleDownload,
     handlePrint,

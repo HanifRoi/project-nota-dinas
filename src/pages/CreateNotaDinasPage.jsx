@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { RotateCcw } from 'lucide-react'
 import { ActionFeedbackModal } from '../components/common/ActionFeedbackModal.jsx'
 import { ReferenceIcon } from '../components/common/ReferenceIcon.jsx'
@@ -26,8 +26,12 @@ function CreateNotaDinasForm({ docId, document }) {
   const { data } = form
 
   const handleReset = () => {
-    if (window.confirm('Kembalikan semua isian ke contoh awal?')) {
-      form.resetToDefault()
+    if (
+      window.confirm(
+        'Kosongkan semua isian di formulir? Draft tersimpan hanya berubah setelah memilih Simpan Draft.',
+      )
+    ) {
+      form.resetToBlank()
     }
   }
 
@@ -39,7 +43,7 @@ function CreateNotaDinasForm({ docId, document }) {
             Buat Surat Dinas Baru
           </h1>
           <p className="mt-2 max-w-md text-sm leading-6 text-zinc-700">
-            Lengkapi detail di bawah ini untuk membuat nota dinas, lalu unduh Word atau cetak PDF.
+            Isi data nota dinas. Kolom kosong menampilkan petunjuk format sebagai contoh.
           </p>
         </div>
 
@@ -47,15 +51,16 @@ function CreateNotaDinasForm({ docId, document }) {
           <button
             type="button"
             onClick={handleReset}
+            disabled={form.busy || form.issued}
             className={`${actionButtonClass} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50`}
           >
             <RotateCcw className="size-4" aria-hidden="true" />
-            Muat contoh
+            Reset Form
           </button>
           <button
             type="button"
             onClick={form.handleSaveDraft}
-            disabled={form.busy}
+            disabled={form.busy || form.issued}
             className={`${highlightedActionButtonClass} bg-[#df8718] hover:bg-[#c97612]`}
           >
             <ReferenceIcon className="size-4" name="draft" />
@@ -64,7 +69,7 @@ function CreateNotaDinasForm({ docId, document }) {
           <button
             type="button"
             onClick={form.handleDownload}
-            disabled={form.busy}
+            disabled={form.busy || form.issued}
             className={`${highlightedActionButtonClass} bg-[#06213e] hover:bg-[#0b3158]`}
           >
             <ReferenceIcon className="size-4" name="download" />
@@ -73,7 +78,7 @@ function CreateNotaDinasForm({ docId, document }) {
           <button
             type="button"
             onClick={form.handlePrint}
-            disabled={form.busy}
+            disabled={form.busy || form.issued}
             className={`${highlightedActionButtonClass} bg-[#108461] hover:bg-[#0b7052]`}
           >
             <ReferenceIcon className="size-4" name="print" />
@@ -81,6 +86,22 @@ function CreateNotaDinasForm({ docId, document }) {
           </button>
         </div>
       </header>
+
+      {form.issued && (
+        <aside className="no-print mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p className="font-semibold">Surat ini sudah tersimpan di Riwayat dan tidak dapat diubah.</p>
+          <p className="mt-1 leading-5">
+            Untuk mencetak salinan lagi atau mengunduh Word, gunakan aksi pada surat di Riwayat.
+            Jika isinya perlu diubah, buat koreksi dari Riwayat.
+          </p>
+          <Link
+            to="/history"
+            className="mt-2 inline-flex text-sm font-semibold text-sky-900 underline underline-offset-2"
+          >
+            Buka Riwayat
+          </Link>
+        </aside>
+      )}
 
       {document?.correctionOfId && (
         <aside className="no-print mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
@@ -90,23 +111,31 @@ function CreateNotaDinasForm({ docId, document }) {
             Alasan: {document.correctionReason}
           </p>
           <p className="mt-1 text-xs leading-5">
-            Surat asli tetap tersimpan dan tidak diubah. Tentukan nomor surat baru dan pastikan isi surat secara jelas merujuk pada surat yang dikoreksi. Setelah diterbitkan, status surat asli akan diperbarui di Riwayat.
+            Surat asli tetap tersimpan dan tidak diubah. Koreksi merupakan surat baru, jadi isi nomor
+            surat baru sesuai penomoran resmi dan jelaskan rujukannya. Setelah diterbitkan, status
+            surat asli akan diperbarui di Riwayat.
           </p>
         </aside>
       )}
 
       <div className="create-layout mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
         <div className="no-print flex flex-col gap-5">
+          <fieldset
+            disabled={form.issued}
+            className="flex min-w-0 flex-col gap-5 disabled:opacity-75"
+          >
           <FormCard title="Identitas Surat">
             <TextField
               label="Nomor Nota Dinas"
               value={data.nomor}
               onChange={(value) => form.patch('nomor', value)}
+              placeholder="Contoh: 123/ND/2026"
             />
             <TextField
               label="Dari"
               value={data.dari}
               onChange={(value) => form.patch('dari', value)}
+              placeholder="Nama jabatan/unit pengirim"
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <SelectField
@@ -114,23 +143,27 @@ function CreateNotaDinasForm({ docId, document }) {
                 value={data.sifat}
                 options={SIFAT_OPTIONS}
                 onChange={(value) => form.patch('sifat', value)}
+                placeholder="Pilih sifat surat"
               />
               <TextField
                 label="Lampiran"
                 value={data.lampiran}
                 onChange={(value) => form.patch('lampiran', value)}
+                placeholder="Contoh: 2 (dua) lembar"
               />
             </div>
             <TextField
               label="Hal"
               value={data.hal}
               onChange={(value) => form.patch('hal', value)}
+              placeholder="Ringkasan perihal surat"
               hint="Dipakai juga sebagai judul pada header Lampiran I & II."
             />
             <TextField
               label="Tanggal"
               value={data.tanggal}
               onChange={(value) => form.patch('tanggal', value)}
+              placeholder="Contoh: 23 Desember 2026"
             />
           </FormCard>
 
@@ -152,17 +185,20 @@ function CreateNotaDinasForm({ docId, document }) {
               value={data.surat_dari}
               rows={2}
               onChange={(value) => form.patch('surat_dari', value)}
+              placeholder="Instansi atau pejabat penerbit surat"
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextField
                 label="Nomor Surat"
                 value={data.surat_nomor}
                 onChange={(value) => form.patch('surat_nomor', value)}
+                placeholder="Nomor surat rujukan"
               />
               <TextField
                 label="Tanggal Surat"
                 value={data.surat_tanggal}
                 onChange={(value) => form.patch('surat_tanggal', value)}
+                placeholder="Contoh: 10 Desember 2026"
               />
             </div>
             <TextAreaField
@@ -170,17 +206,20 @@ function CreateNotaDinasForm({ docId, document }) {
               value={data.surat_hal}
               rows={2}
               onChange={(value) => form.patch('surat_hal', value)}
+              placeholder="Perihal surat rujukan"
             />
             <TextField
               label="Peserta"
               value={data.peserta}
               onChange={(value) => form.patch('peserta', value)}
+              placeholder="Contoh: Pegawai"
               hint='Tampil sebagai "Bapak/Ibu {Peserta} Rutan Kelas IIB Kebumen".'
             />
             <TextField
               label="Nama Kegiatan"
               value={data.kegiatan}
               onChange={(value) => form.patch('kegiatan', value)}
+              placeholder="Contoh: Peringatan Hari Besar"
               hint='Ditulis tanpa awalan "Upacara", contoh: "Peringatan Hari Pahlawan".'
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -188,28 +227,33 @@ function CreateNotaDinasForm({ docId, document }) {
                 label="Hari"
                 value={data.acara_hari}
                 onChange={(value) => form.patch('acara_hari', value)}
+                placeholder="Contoh: Senin"
               />
               <TextField
                 label="Tanggal Kegiatan"
                 value={data.acara_tanggal}
                 onChange={(value) => form.patch('acara_tanggal', value)}
+                placeholder="Contoh: 28 Desember 2026"
               />
             </div>
             <TextField
               label="Waktu"
               value={data.acara_waktu}
               onChange={(value) => form.patch('acara_waktu', value)}
+              placeholder="Contoh: 08.00 WIB s.d. selesai"
             />
             <TextField
               label="Tempat"
               value={data.acara_tempat}
               onChange={(value) => form.patch('acara_tempat', value)}
+              placeholder="Tempat kegiatan"
             />
             <TextAreaField
               label="Pakaian"
               value={data.pakaian}
               rows={3}
               onChange={(value) => form.patch('pakaian', value)}
+              placeholder="Contoh: Pakaian Dinas Harian"
               hint="Satu baris per jenis pakaian; baris pertama tampil di baris 'Pakaian'."
             />
           </FormCard>
@@ -243,9 +287,10 @@ function CreateNotaDinasForm({ docId, document }) {
             onNamaChange={(value) => form.patch('ttd_nama', value)}
           />
 
-          <p className="no-print px-1 text-[11px] leading-4 text-zinc-500">
-            Isian tersimpan otomatis sebagai draft di perangkat ini.
-          </p>
+        </fieldset>
+        <p className="no-print px-1 text-[11px] leading-4 text-zinc-500">
+          Isian hanya tersimpan setelah memilih Simpan Draft.
+        </p>
         </div>
 
         <aside className="preview-pane xl:sticky xl:top-8 xl:max-h-[calc(100vh-4rem)] xl:self-start xl:overflow-y-auto">
@@ -283,9 +328,16 @@ function LoadedCreateNotaDinas({ docId, document }) {
       <section className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
         <h1 className="text-xl font-semibold text-amber-950">Surat terbit tidak dapat diedit</h1>
         <p className="mt-2 text-sm leading-6 text-amber-900">
-          Arsip surat yang sudah diterbitkan bersifat tetap. Buka Riwayat dan pilih
-          {' '}<strong>Buat Koreksi</strong> untuk membuat draft pengganti yang tertaut ke surat ini.
+          Arsip surat yang sudah diterbitkan bersifat tetap. Untuk mencetak salinan lagi atau
+          mengunduh Word, gunakan aksi pada surat di Riwayat. Pilih <strong>Buat Koreksi</strong>{' '}
+          hanya jika isi surat memang perlu diubah.
         </p>
+        <Link
+          to="/history"
+          className="mt-3 inline-flex text-sm font-semibold text-sky-900 underline underline-offset-2"
+        >
+          Buka Riwayat
+        </Link>
       </section>
     )
   }

@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink, X } from 'lucide-react'
-import { formatTanggal } from '../../lib/documents.js'
+import { DOCUMENT_STATUS, formatTanggal } from '../../lib/documents.js'
 import { StatusBadge } from './StatusBadge.jsx'
 
-export function DocumentDetailModal({ document, onClose, showEditAction = true }) {
+export function DocumentDetailModal({ document, onClose, showEditAction }) {
   useEffect(() => {
     if (!document) return undefined
     const handleKeyDown = (event) => {
@@ -15,6 +15,8 @@ export function DocumentDetailModal({ document, onClose, showEditAction = true }
   }, [document, onClose])
 
   if (!document) return null
+  const canContinueDraft =
+    showEditAction ?? document.status === DOCUMENT_STATUS.DRAFT
 
   return (
     <div
@@ -71,6 +73,10 @@ export function DocumentDetailModal({ document, onClose, showEditAction = true }
               <dd className="font-medium break-words text-gray-950">
                 {document.cancellation.reason}
               </dd>
+              <p className="mt-1 text-xs leading-5 text-zinc-500">
+                Catatan pembatalan ini hanya tersimpan di SiNadi; tidak mengubah status di
+                SIKD/SRIKANDI.
+              </p>
             </div>
           )}
           {document.cancellation?.createdAt && (
@@ -123,12 +129,12 @@ export function DocumentDetailModal({ document, onClose, showEditAction = true }
           >
             Tutup
           </button>
-          {showEditAction && (
+          {canContinueDraft && (
             <Link
               to={`/buat-surat?doc=${encodeURIComponent(document.id)}`}
               className="inline-flex items-center gap-2 rounded-lg bg-sky-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-900"
             >
-              Buka di Form
+              Lanjutkan Draft
               <ExternalLink className="size-4" aria-hidden="true" />
             </Link>
           )}

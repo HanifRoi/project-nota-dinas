@@ -19,6 +19,7 @@ export function PetugasEditor({ petugas, onChange }) {
               rows={Math.max(1, value.split('\n').length)}
               value={value}
               onChange={(event) => onChange(index, event.target.value)}
+              placeholder="Nama petugas"
               className={`${inputClass} min-w-0 resize-y`}
             />
           </label>

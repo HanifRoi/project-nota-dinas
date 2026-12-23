@@ -9,7 +9,6 @@ import { normalizeFormData } from '../hooks/useNotaDinasForm.js'
 import { useDocuments } from '../hooks/useDocuments.js'
 import { getErrorMessage } from '../lib/errors.js'
 import {
-  cancelDocument,
   createDocumentId,
   createDocument,
   DOCUMENT_STATUS,
@@ -125,8 +124,8 @@ export function HistoryPage() {
 
   const handleArchiveAction = async (reason) => {
     if (!archiveAction) return
-    const { type, document } = archiveAction
-    if (type === 'correction' && (!document.data || typeof document.data !== 'object')) {
+    const { document } = archiveAction
+    if (!document.data || typeof document.data !== 'object') {
       setArchiveAction(null)
       setFeedback({
         type: 'error',
@@ -142,39 +141,27 @@ export function HistoryPage() {
     setFeedback(null)
 
     try {
-      if (type === 'cancel') {
-        await cancelDocument(document.id, reason)
-        await refresh()
-        setArchiveAction(null)
-        setFeedback({
-          type: 'success',
-          title: 'Pembatalan tercatat',
-          description: `Surat ${document.nomor} tetap berada di riwayat dengan alasan pembatalan.`,
-          confirmLabel: 'Selesai',
-        })
-      } else {
-        const correctionData = normalizeFormData(document.data)
-        correctionData.nomor = ''
-        const saved = await createDocument({
-          id: createDocumentId(),
-          nomor: '',
-          jenis: document.jenis || 'Nota Dinas',
-          tujuan: document.tujuan || '',
-          tanggal: document.tanggal,
-          status: DOCUMENT_STATUS.DRAFT,
-          data: correctionData,
-          correctionOfId: document.id,
-          correctionReason: reason,
-        })
-        await refresh()
-        setArchiveAction(null)
-        navigate(`/buat-surat?doc=${encodeURIComponent(saved.id)}`)
-      }
+      const correctionData = normalizeFormData(document.data)
+      correctionData.nomor = ''
+      const saved = await createDocument({
+        id: createDocumentId(),
+        nomor: '',
+        jenis: document.jenis || 'Nota Dinas',
+        tujuan: document.tujuan || '',
+        tanggal: document.tanggal,
+        status: DOCUMENT_STATUS.DRAFT,
+        data: correctionData,
+        correctionOfId: document.id,
+        correctionReason: reason,
+      })
+      await refresh()
+      setArchiveAction(null)
+      navigate(`/buat-surat?doc=${encodeURIComponent(saved.id)}`)
     } catch (actionError) {
       setArchiveAction(null)
       setFeedback({
         type: 'error',
-        title: type === 'cancel' ? 'Pembatalan gagal dicatat' : 'Draft koreksi gagal dibuat',
+        title: 'Draft koreksi gagal dibuat',
         description: getErrorMessage(actionError),
         confirmLabel: 'Tutup',
       })
@@ -193,8 +180,8 @@ export function HistoryPage() {
         <header className="max-w-xl">
           <h1 className="text-3xl leading-9 font-semibold text-gray-950">Riwayat Nota Dinas</h1>
           <p className="mt-3 text-sm leading-6 text-zinc-700 sm:text-base">
-            Surat terbit disimpan sebagai arsip tetap. Koreksi dibuat sebagai draft baru yang tertaut,
-            sedangkan pembatalan dicatat bersama alasannya.
+            Surat terbit disimpan sebagai arsip tetap. Cetak ulang tersedia di aksi surat ini; buat
+            koreksi hanya jika isi surat perlu diubah. Penandaan pembatalan belum tersedia di SiNadi.
           </p>
         </header>
 
@@ -215,7 +202,6 @@ export function HistoryPage() {
               onDownloadWord={handleDownloadWord}
               onPrintPdf={handlePrintPdf}
               onCorrect={(document) => setArchiveAction({ type: 'correction', document })}
-              onCancel={(document) => setArchiveAction({ type: 'cancel', document })}
               busyDocumentId={busyDocumentId}
             />
           )}
