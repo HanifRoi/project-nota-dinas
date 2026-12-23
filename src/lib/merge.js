@@ -107,6 +107,24 @@ export async function generateDocx(d) {
   })
 
   const zip = await JSZip.loadAsync(merged)
+  const documentFile = zip.file('word/document.xml')
+  if (documentFile) {
+    let documentXml = await documentFile.async('string')
+    const signatureTokenIndex = documentXml.indexOf('${ttd_pengirim}')
+    if (signatureTokenIndex >= 0) {
+      const signatureTableStart = documentXml.lastIndexOf('<w:tbl', signatureTokenIndex)
+      if (signatureTableStart >= 0) {
+        const signatureSpacer =
+          '<w:p><w:pPr><w:spacing w:before="240" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
+        documentXml =
+          documentXml.slice(0, signatureTableStart) +
+          signatureSpacer +
+          documentXml.slice(signatureTableStart)
+        zip.file('word/document.xml', documentXml)
+      }
+    }
+  }
+
   const headerJudul = escapeXml(String(data.header_judul ?? ''))
   const nomor = escapeXml(String(data.nomor ?? ''))
   const headerNames = Object.keys(zip.files).filter((name) => /^word\/header\d*\.xml$/.test(name))

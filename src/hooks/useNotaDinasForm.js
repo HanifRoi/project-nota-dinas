@@ -145,7 +145,7 @@ export function useNotaDinasForm(docId, document) {
       type: 'warning',
       title: 'Surat sudah tersimpan di Riwayat',
       description:
-        'Untuk mencetak salinan lagi atau mengunduh Word, buka Riwayat dan pilih aksi pada surat ini. Jika isi surat perlu diubah, buat koreksi dari Riwayat. Arsip yang sudah terbit tidak diubah.',
+        'Surat berstatus Tercetak tidak dapat disimpan kembali sebagai draft atau diedit. Jika isi perlu diubah, buat koreksi dari Riwayat.',
       confirmLabel: 'Buka Riwayat',
       onConfirm: () => navigate('/history'),
     })
@@ -180,33 +180,27 @@ export function useNotaDinasForm(docId, document) {
   }
 
   const handleDownload = async () => {
-    if (documentStatus === DOCUMENT_STATUS.TERCETAK) {
-      showIssuedDocumentNotice()
-      return
-    }
-
     const missing = getMissingNotaDinasFields(data)
-    if (missing.length > 0) {
-      setFeedback({
-        type: 'warning',
-        title: 'Data belum lengkap',
-        description: 'Lengkapi bagian berikut sebelum mengunduh dokumen:',
-        details: missing,
-        confirmLabel: 'Saya mengerti',
-      })
-      return
-    }
-
     setBusy(true)
     setFeedback(null)
     try {
       const bytes = await generateDocx(data)
-      await persistDocument(DOCUMENT_STATUS.TERCETAK)
+      if (documentStatus !== DOCUMENT_STATUS.TERCETAK && missing.length === 0) {
+        await persistDocument(DOCUMENT_STATUS.TERCETAK)
+      }
       downloadBytes(bytes, `${suggestFilename(data)}.docx`, DOCX_MIME)
+      const incompleteUnissued =
+        missing.length > 0 && documentStatus !== DOCUMENT_STATUS.TERCETAK
       setFeedback({
-        type: 'success',
-        title: 'Dokumen berhasil diunduh',
-        description: 'File Word sudah diunduh dan dokumen tersimpan di Riwayat.',
+        type: missing.length === 0 ? 'success' : 'warning',
+        title: missing.length === 0 ? 'Dokumen berhasil diunduh' : 'Word diunduh, data belum lengkap',
+        description:
+          missing.length === 0
+            ? 'File Word berhasil diunduh dan surat tersimpan di Riwayat.'
+            : incompleteUnissued
+              ? 'File Word berhasil diunduh sebagai salinan sementara. Karena isian belum lengkap, dokumen belum disimpan ke Riwayat.'
+              : 'File Word berhasil diunduh. Arsip yang sudah tersimpan di Riwayat tidak diubah.',
+        details: missing.length > 0 ? missing : undefined,
         confirmLabel: 'Selesai',
       })
     } catch (err) {
@@ -223,7 +217,19 @@ export function useNotaDinasForm(docId, document) {
 
   const confirmPrint = async () => {
     if (documentStatus === DOCUMENT_STATUS.TERCETAK) {
-      showIssuedDocumentNotice()
+      window.print()
+      return
+    }
+
+    const missing = getMissingNotaDinasFields(data)
+    if (missing.length > 0) {
+      window.print()
+      setFeedback({
+        type: 'warning',
+        title: 'Salinan sementara dicetak',
+        description: 'Data belum lengkap, jadi surat ini tidak disimpan ke Riwayat.',
+        confirmLabel: 'Tutup',
+      })
       return
     }
 
@@ -252,7 +258,7 @@ export function useNotaDinasForm(docId, document) {
 
   const handlePrint = () => {
     if (documentStatus === DOCUMENT_STATUS.TERCETAK) {
-      showIssuedDocumentNotice()
+      window.print()
       return
     }
 

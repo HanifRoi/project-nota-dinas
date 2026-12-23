@@ -19,7 +19,8 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Form baru dimulai kosong dengan placeholder petunjuk; **Reset Form** mengosongkan isian.
 - Draft tersimpan setelah pengguna memilih **Simpan Draft**.
 - Membuka dokumen tersimpan lewat `/buat-surat?doc=<id>`.
-- Cetak ulang atau unduh ulang dilakukan dari aksi dokumen di Riwayat; surat terbit tidak diedit.
+- Cetak ulang atau unduh ulang dapat dilakukan setelah surat tersimpan maupun dari Riwayat;
+  surat berstatus Tercetak tidak diedit.
 - Nomor surat pada dokumen terbit harus unik per akun (tanpa membedakan kapital dan spasi tepi).
   Cetak ulang dari Riwayat tetap memakai arsip dan nomor yang sama.
 
@@ -86,9 +87,11 @@ Data dokumen dan akun disimpan di Supabase. Form baru dimulai kosong; isian hany
 Alur simpan dari halaman Buat Nota Dinas:
 
 - **Simpan Draft** → menyimpan dokumen berstatus `Draft`.
-- **Unduh Word** → membuat file `.docx` lalu menandai dokumen sebagai **Diarsipkan**.
-- **Cetak / Simpan PDF** → menyimpan dokumen ke Riwayat lalu membuka dialog cetak browser. Status
-  **Diarsipkan** tidak memastikan kertas sudah tercetak atau dokumen tercatat di SIKD/SRIKANDI.
+- **Unduh Word** → membuat file `.docx`; dapat digunakan sebagai draf meski isian belum lengkap.
+- **Cetak / Simpan PDF** → menyimpan dokumen ke Riwayat lalu membuka dialog cetak browser.
+  Dokumen berstatus **Tercetak** tetap bisa dicetak atau diunduh ulang tanpa mengubah arsip.
+  Jika isian belum lengkap, Word diunduh atau PDF dicetak sebagai salinan sementara tanpa
+  mengubah status menjadi **Tercetak**.
 - Draft diperbarui berdasarkan ID; surat terbit tidak diubah. Cetak ulang memakai arsip yang sama.
 
 ## Struktur proyek

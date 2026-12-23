@@ -121,6 +121,7 @@
   display: grid;
   grid-template-columns: 9.9cm 8.56cm;
   align-items: center;
+  margin-top: 12pt;
 }
 .doc-pages .page .sig-left {
   padding-left: 3.37cm;

@@ -11,13 +11,12 @@ const STATUS_STYLES = {
 
 export function StatusBadge({ status }) {
   const style = STATUS_STYLES[status] ?? 'bg-zinc-500/20 text-zinc-600 ring-zinc-500'
-  const label = status === DOCUMENT_STATUS.TERCETAK ? 'Diarsipkan' : status
 
   return (
     <span
       className={`inline-flex items-center justify-center rounded-lg px-3 py-1 text-xs leading-4 font-normal ring-1 ring-inset ${style}`}
     >
-      {label}
+      {status}
     </span>
   )
 }

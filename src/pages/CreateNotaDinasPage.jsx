@@ -52,7 +52,7 @@ function CreateNotaDinasForm({ docId, document }) {
             type="button"
             onClick={handleReset}
             disabled={form.busy || form.issued}
-            className={`${actionButtonClass} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50`}
+            className={`${actionButtonClass} border border-red-300 bg-white text-red-700 hover:bg-red-50`}
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             Reset Form
@@ -69,7 +69,7 @@ function CreateNotaDinasForm({ docId, document }) {
           <button
             type="button"
             onClick={form.handleDownload}
-            disabled={form.busy || form.issued}
+            disabled={form.busy}
             className={`${highlightedActionButtonClass} bg-[#06213e] hover:bg-[#0b3158]`}
           >
             <ReferenceIcon className="size-4" name="download" />
@@ -78,7 +78,7 @@ function CreateNotaDinasForm({ docId, document }) {
           <button
             type="button"
             onClick={form.handlePrint}
-            disabled={form.busy || form.issued}
+            disabled={form.busy}
             className={`${highlightedActionButtonClass} bg-[#108461] hover:bg-[#0b7052]`}
           >
             <ReferenceIcon className="size-4" name="print" />
@@ -89,10 +89,10 @@ function CreateNotaDinasForm({ docId, document }) {
 
       {form.issued && (
         <aside className="no-print mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          <p className="font-semibold">Surat ini sudah tersimpan di Riwayat dan tidak dapat diubah.</p>
+          <p className="font-semibold">Surat ini sudah tersimpan di Riwayat dengan status Tercetak.</p>
           <p className="mt-1 leading-5">
-            Untuk mencetak salinan lagi atau mengunduh Word, gunakan aksi pada surat di Riwayat.
-            Jika isinya perlu diubah, buat koreksi dari Riwayat.
+            Isinya tidak bisa diedit. Tombol Word dan Cetak / Simpan PDF tetap bisa digunakan untuk
+            mencetak ulang. Jika isinya perlu diubah, buat koreksi dari Riwayat.
           </p>
           <Link
             to="/history"

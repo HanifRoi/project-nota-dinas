@@ -32,7 +32,7 @@ export function DraftPage() {
         <div className="max-w-xl">
           <h1 className="text-3xl leading-9 font-semibold text-gray-950">Draft Nota Dinas</h1>
           <p className="mt-3 text-sm leading-6 text-zinc-700 sm:text-base">
-            Lanjutkan penyusunan nota dinas yang masih berupa draft dan belum masuk ke Riwayat.
+            Lanjutkan penyusunan nota dinas yang masih berupa draft dan belum tercetak.
           </p>
         </div>
         <Link
