@@ -8,6 +8,7 @@ import {
   saveDocument,
 } from '../lib/documents.js'
 import { cleanList, downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
+import { getMissingNotaDinasFields, SIFAT_OPTIONS } from '../lib/validateNotaDinas.js'
 
 const STORAGE_KEY = 'nodin-draft-v1'
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -17,6 +18,7 @@ export function normalizeFormData(raw) {
   return {
     ...DEFAULT_DATA,
     ...source,
+    sifat: SIFAT_OPTIONS.includes(source.sifat) ? source.sifat : DEFAULT_DATA.sifat,
     yth: Array.isArray(source.yth) ? source.yth : DEFAULT_DATA.yth,
     acara: Array.isArray(source.acara) ? source.acara : DEFAULT_DATA.acara,
     petugas: PETUGAS_LABELS.map((_, index) =>
@@ -68,8 +70,7 @@ export function useNotaDinasForm(docId, document) {
   const [data, setData] = useState(initial.data)
   const [currentDocId, setCurrentDocId] = useState(initial.currentDocId)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-  const [notice, setNotice] = useState(null)
+  const [feedback, setFeedback] = useState(null)
 
   useEffect(() => {
     try {
@@ -121,8 +122,7 @@ export function useNotaDinasForm(docId, document) {
   const resetToDefault = () => {
     setData(DEFAULT_DATA)
     setCurrentDocId(null)
-    setNotice(null)
-    setError(null)
+    setFeedback(null)
   }
 
   const persistDocument = async (status) => {
@@ -142,55 +142,117 @@ export function useNotaDinasForm(docId, document) {
 
   const handleSaveDraft = async () => {
     setBusy(true)
-    setError(null)
+    setFeedback(null)
     try {
       await persistDocument(DOCUMENT_STATUS.DRAFT)
-      setNotice('Draft berhasil disimpan.')
+      setFeedback({
+        type: 'success',
+        title: 'Draft berhasil disimpan',
+        description: 'Dokumen tersimpan di database dan dapat dilanjutkan dari halaman Draft.',
+        confirmLabel: 'Selesai',
+      })
     } catch (err) {
-      setNotice(null)
-      setError(err instanceof Error ? err.message : String(err))
+      setFeedback({
+        type: 'error',
+        title: 'Draft gagal disimpan',
+        description: err instanceof Error ? err.message : String(err),
+        confirmLabel: 'Tutup',
+      })
     } finally {
       setBusy(false)
     }
   }
 
   const handleDownload = async () => {
+    const missing = getMissingNotaDinasFields(data)
+    if (missing.length > 0) {
+      setFeedback({
+        type: 'warning',
+        title: 'Data belum lengkap',
+        description: 'Lengkapi bagian berikut sebelum mengunduh dokumen:',
+        details: missing,
+        confirmLabel: 'Saya mengerti',
+      })
+      return
+    }
+
     setBusy(true)
-    setError(null)
-    setNotice(null)
+    setFeedback(null)
     try {
       const bytes = await generateDocx(data)
       downloadBytes(bytes, `${suggestFilename(data)}.docx`, DOCX_MIME)
       await persistDocument(DOCUMENT_STATUS.TERCETAK)
-      setNotice('Word berhasil diunduh dan dokumen tercatat di riwayat.')
+      setFeedback({
+        type: 'success',
+        title: 'Dokumen berhasil diunduh',
+        description: 'File Word sudah diunduh dan dokumen tersimpan di Riwayat.',
+        confirmLabel: 'Selesai',
+      })
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setFeedback({
+        type: 'error',
+        title: 'Dokumen gagal diunduh',
+        description: err instanceof Error ? err.message : String(err),
+        confirmLabel: 'Tutup',
+      })
     } finally {
       setBusy(false)
     }
   }
 
-  const handlePrint = async () => {
+  const confirmPrint = async () => {
     setBusy(true)
-    setError(null)
-    setNotice(null)
+    setFeedback(null)
     try {
       await persistDocument(DOCUMENT_STATUS.TERCETAK)
-      setNotice('Dokumen tercatat di riwayat.')
+      window.print()
+      setFeedback({
+        type: 'success',
+        title: 'Dokumen siap dicetak',
+        description: 'Dokumen tersimpan di Riwayat. Jika belum dicetak, kamu bisa mencetaknya kapan saja dari halaman Riwayat.',
+        confirmLabel: 'Selesai',
+      })
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setFeedback({
+        type: 'error',
+        title: 'Dokumen gagal disiapkan',
+        description: err instanceof Error ? err.message : String(err),
+        confirmLabel: 'Tutup',
+      })
     } finally {
       setBusy(false)
-      window.print()
     }
+  }
+
+  const handlePrint = () => {
+    const missing = getMissingNotaDinasFields(data)
+    if (missing.length > 0) {
+      setFeedback({
+        type: 'warning',
+        title: 'Data belum lengkap',
+        description: 'Lengkapi bagian berikut sebelum mencetak atau menyimpan PDF:',
+        details: missing,
+        confirmLabel: 'Saya mengerti',
+      })
+      return
+    }
+
+    setFeedback({
+      type: 'success',
+      title: 'Data sudah lengkap',
+      description: 'Dokumen akan disimpan ke Riwayat sebelum dialog cetak dibuka.',
+      confirmLabel: 'Lanjut Cetak',
+      cancelLabel: 'Batal',
+      onConfirm: () => { void confirmPrint() },
+    })
   }
 
   return {
     data,
     currentDocId,
     busy,
-    error,
-    notice,
+    feedback,
+    closeFeedback: () => setFeedback(null),
     patch,
     setListItem,
     addListItem,

@@ -1,15 +1,18 @@
 import { useSearchParams } from 'react-router-dom'
 import { RotateCcw } from 'lucide-react'
+import { ActionFeedbackModal } from '../components/common/ActionFeedbackModal.jsx'
 import { ReferenceIcon } from '../components/common/ReferenceIcon.jsx'
 import { DynamicListEditor } from '../components/create/DynamicListEditor.jsx'
 import { FormCard } from '../components/create/FormCard.jsx'
 import { PetugasEditor } from '../components/create/PetugasEditor.jsx'
 import { SignatureSection } from '../components/create/SignatureSection.jsx'
 import { TextAreaField } from '../components/create/fields/TextAreaField.jsx'
+import { SelectField } from '../components/create/fields/SelectField.jsx'
 import { TextField } from '../components/create/fields/TextField.jsx'
 import { DocumentPreview } from '../components/preview/DocumentPreview.jsx'
 import { useDocuments } from '../hooks/useDocuments.js'
 import { useNotaDinasForm } from '../hooks/useNotaDinasForm.js'
+import { SIFAT_OPTIONS } from '../lib/validateNotaDinas.js'
 
 const actionButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-default disabled:opacity-60'
@@ -78,17 +81,6 @@ function CreateNotaDinasForm({ docId, document }) {
         </div>
       </header>
 
-      {form.error && (
-        <p className="no-print mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          {form.error}
-        </p>
-      )}
-      {form.notice && (
-        <p className="no-print mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
-          {form.notice}
-        </p>
-      )}
-
       <div className="create-layout mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
         <div className="no-print flex flex-col gap-5">
           <FormCard title="Identitas Surat">
@@ -103,9 +95,10 @@ function CreateNotaDinasForm({ docId, document }) {
               onChange={(value) => form.patch('dari', value)}
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <TextField
+              <SelectField
                 label="Sifat"
                 value={data.sifat}
+                options={SIFAT_OPTIONS}
                 onChange={(value) => form.patch('sifat', value)}
               />
               <TextField
@@ -261,6 +254,7 @@ function CreateNotaDinasForm({ docId, document }) {
           </div>
         </aside>
       </div>
+      <ActionFeedbackModal feedback={form.feedback} onClose={form.closeFeedback} />
     </section>
   )
 }
