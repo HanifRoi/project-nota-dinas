@@ -4,7 +4,7 @@ import { ExternalLink, X } from 'lucide-react'
 import { formatTanggal } from '../../lib/documents.js'
 import { StatusBadge } from './StatusBadge.jsx'
 
-export function DocumentDetailModal({ document, onClose }) {
+export function DocumentDetailModal({ document, onClose, showEditAction = true }) {
   useEffect(() => {
     if (!document) return undefined
     const handleKeyDown = (event) => {
@@ -75,13 +75,15 @@ export function DocumentDetailModal({ document, onClose }) {
           >
             Tutup
           </button>
-          <Link
-            to={`/buat-surat?doc=${encodeURIComponent(document.id)}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-900"
-          >
-            Buka di Form
-            <ExternalLink className="size-4" aria-hidden="true" />
-          </Link>
+          {showEditAction && (
+            <Link
+              to={`/buat-surat?doc=${encodeURIComponent(document.id)}`}
+              className="inline-flex items-center gap-2 rounded-lg bg-sky-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-900"
+            >
+              Buka di Form
+              <ExternalLink className="size-4" aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
     </div>

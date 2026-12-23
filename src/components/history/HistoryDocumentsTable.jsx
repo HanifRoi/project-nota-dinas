@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Eye, Pencil, Search, Trash2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ChevronDown, Download, Eye, Printer, Search } from 'lucide-react'
 import { Pagination } from '../dashboard/Pagination.jsx'
 import { StatusBadge } from '../dashboard/StatusBadge.jsx'
 import { formatTanggal } from '../../lib/documents.js'
@@ -30,7 +29,7 @@ function getSortValue(document, key) {
   return String(document[key] ?? '')
 }
 
-export function HistoryDocumentsTable({ documents, onView, onDelete }) {
+export function HistoryDocumentsTable({ documents, onView, onDownloadWord, onPrintPdf, busyDocumentId }) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState({ key: 'createdAt', direction: 'desc' })
   const [page, setPage] = useState(1)
@@ -98,16 +97,16 @@ export function HistoryDocumentsTable({ documents, onView, onDelete }) {
 
         <div className="mt-3 overflow-x-auto">
           <table
-            className="w-full min-w-[900px] table-fixed border-collapse text-left"
+            className="w-full min-w-[1020px] table-fixed border-collapse text-left"
             aria-label="Riwayat surat tercetak"
           >
             <colgroup>
-              <col className="w-[20%]" />
-              <col className="w-[20%]" />
+              <col className="w-[18%]" />
               <col className="w-[19%]" />
               <col className="w-[18%]" />
-              <col className="w-[12%]" />
+              <col className="w-[16%]" />
               <col className="w-[11%]" />
+              <col className="w-[18%]" />
             </colgroup>
             <thead>
               <tr className="border-b border-zinc-200">
@@ -185,32 +184,38 @@ export function HistoryDocumentsTable({ documents, onView, onDelete }) {
                       <StatusBadge status={document.status} />
                     </td>
                     <td className="px-2 py-4 align-middle">
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1">
                         <button
                           type="button"
                           onClick={() => onView(document)}
                           aria-label={`Lihat dokumen ${document.nomor}`}
                           title="Lihat detail"
-                          className="rounded-md p-1 text-indigo-500 transition-colors hover:bg-indigo-50"
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-indigo-600 transition-colors hover:bg-indigo-50"
                         >
                           <Eye className="size-4" aria-hidden="true" />
+                          <span className="text-[11px] font-medium">Detail</span>
                         </button>
-                        <Link
-                          to={`/buat-surat?doc=${encodeURIComponent(document.id)}`}
-                          aria-label={`Edit dokumen ${document.nomor}`}
-                          title="Edit dokumen"
-                          className="rounded-md p-1 text-emerald-700 transition-colors hover:bg-emerald-50"
-                        >
-                          <Pencil className="size-4" aria-hidden="true" />
-                        </Link>
                         <button
                           type="button"
-                          onClick={() => onDelete(document)}
-                          aria-label={`Hapus dokumen ${document.nomor}`}
-                          title="Hapus dokumen"
-                          className="rounded-md p-1 text-red-700 transition-colors hover:bg-red-50"
+                          onClick={() => onDownloadWord(document)}
+                          disabled={busyDocumentId === document.id}
+                          aria-label={`Unduh Word ${document.nomor}`}
+                          title="Unduh Word"
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sky-800 transition-colors hover:bg-sky-50 disabled:cursor-wait disabled:opacity-50"
                         >
-                          <Trash2 className="size-4" aria-hidden="true" />
+                          <Download className="size-4" aria-hidden="true" />
+                          <span className="text-[11px] font-medium">Word</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onPrintPdf(document)}
+                          disabled={busyDocumentId === document.id}
+                          aria-label={`Cetak atau simpan PDF ${document.nomor}`}
+                          title="Cetak / Simpan PDF"
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-emerald-700 transition-colors hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-50"
+                        >
+                          <Printer className="size-4" aria-hidden="true" />
+                          <span className="text-[11px] font-medium">PDF</span>
                         </button>
                       </div>
                     </td>

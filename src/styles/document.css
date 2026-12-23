@@ -233,8 +233,29 @@
   }
 
   .no-print,
-  .app-sidebar {
+  .app-sidebar,
+  .history-screen {
     display: none !important;
+  }
+
+  .history-print-only {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .history-print-card {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
   }
 
   .app-main {
