@@ -4,7 +4,7 @@ import { DocumentDetailModal } from '../components/dashboard/DocumentDetailModal
 import { RecentDocumentsTable } from '../components/dashboard/RecentDocumentsTable.jsx'
 import { StatCard } from '../components/dashboard/StatCard.jsx'
 import { useDocuments } from '../hooks/useDocuments.js'
-import { deleteDocument, getDocumentStats } from '../lib/documents.js'
+import { deleteDocument, DOCUMENT_STATUS, getDocumentStats } from '../lib/documents.js'
 
 export function DashboardPage() {
   const { documents, loading, error: documentsError } = useDocuments()
@@ -15,6 +15,7 @@ export function DashboardPage() {
   const closeDetail = useCallback(() => setSelectedDocument(null), [])
 
   const handleDelete = async (doc) => {
+    if (doc.status !== DOCUMENT_STATUS.DRAFT) return
     const confirmed = window.confirm(`Hapus dokumen dengan nomor ${doc.nomor}?`)
     if (!confirmed) return
     setActionError(null)

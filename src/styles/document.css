@@ -239,8 +239,8 @@
   }
 
   .history-print-only {
-    position: fixed !important;
-    inset: 0 !important;
+    position: static !important;
+    inset: auto !important;
     display: block !important;
     width: 100% !important;
     overflow: visible !important;

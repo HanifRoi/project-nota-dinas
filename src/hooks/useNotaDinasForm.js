@@ -69,6 +69,8 @@ export function useNotaDinasForm(docId, document) {
   const [initial] = useState(() => loadInitialState(docId, document))
   const [data, setData] = useState(initial.data)
   const [currentDocId, setCurrentDocId] = useState(initial.currentDocId)
+  const [correctionOfId] = useState(document?.correctionOfId ?? null)
+  const [correctionReason] = useState(document?.correctionReason ?? null)
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
@@ -121,21 +123,29 @@ export function useNotaDinasForm(docId, document) {
 
   const resetToDefault = () => {
     setData(DEFAULT_DATA)
-    setCurrentDocId(null)
+    if (!correctionOfId) setCurrentDocId(null)
     setFeedback(null)
   }
 
   const persistDocument = async (status) => {
     const yth = cleanList(data.yth)
-    const saved = await saveDocument({
-      id: currentDocId ?? createDocumentId(),
+    const id = currentDocId ?? createDocumentId()
+    const documentData = {
+      id,
       nomor: data.nomor.trim() || 'Tanpa Nomor',
       jenis: 'Nota Dinas',
       tujuan: yth.join(', ') || '—',
       tanggal: parseTanggal(data.tanggal),
-      status,
+      status: currentDocId ? status : DOCUMENT_STATUS.DRAFT,
       data: { ...data },
-    })
+      correctionOfId,
+      correctionReason,
+    }
+    let saved = await saveDocument(documentData)
+    setCurrentDocId(saved.id)
+    if (status !== DOCUMENT_STATUS.DRAFT && saved.status !== status) {
+      saved = await saveDocument({ ...documentData, id: saved.id, status })
+    }
     setCurrentDocId(saved.id)
     return saved
   }
@@ -252,6 +262,8 @@ export function useNotaDinasForm(docId, document) {
   return {
     data,
     currentDocId,
+    correctionOfId,
+    correctionReason,
     busy,
     feedback,
     closeFeedback: () => setFeedback(null),

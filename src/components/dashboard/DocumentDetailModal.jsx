@@ -62,9 +62,57 @@ export function DocumentDetailModal({ document, onClose, showEditAction = true }
           <div>
             <dt className="text-xs text-zinc-500">Status Surat</dt>
             <dd className="mt-1">
-              <StatusBadge status={document.status} />
+              <StatusBadge status={document.archiveStatus ?? document.status} />
             </dd>
           </div>
+          {document.cancellation?.reason && (
+            <div>
+              <dt className="text-xs text-zinc-500">Alasan Pembatalan</dt>
+              <dd className="font-medium break-words text-gray-950">
+                {document.cancellation.reason}
+              </dd>
+            </div>
+          )}
+          {document.cancellation?.createdAt && (
+            <div>
+              <dt className="text-xs text-zinc-500">Tanggal Pembatalan</dt>
+              <dd className="font-medium text-gray-950">
+                {formatTanggal(document.cancellation.createdAt)}
+              </dd>
+            </div>
+          )}
+          {document.correctedByNumber && (
+            <div>
+              <dt className="text-xs text-zinc-500">Dikoreksi oleh Surat</dt>
+              <dd className="font-medium break-words text-gray-950">
+                {document.correctedByNumber}
+              </dd>
+            </div>
+          )}
+          {document.replacementCorrectionReason && (
+            <div>
+              <dt className="text-xs text-zinc-500">Alasan Koreksi</dt>
+              <dd className="font-medium break-words text-gray-950">
+                {document.replacementCorrectionReason}
+              </dd>
+            </div>
+          )}
+          {document.correctionOfNumber && (
+            <div>
+              <dt className="text-xs text-zinc-500">Mengoreksi Surat</dt>
+              <dd className="font-medium break-words text-gray-950">
+                {document.correctionOfNumber}
+              </dd>
+            </div>
+          )}
+          {document.correctionReason && (
+            <div>
+              <dt className="text-xs text-zinc-500">Alasan Koreksi Surat Ini</dt>
+              <dd className="font-medium break-words text-gray-950">
+                {document.correctionReason}
+              </dd>
+            </div>
+          )}
         </dl>
 
         <div className="mt-6 flex items-center justify-end gap-2">

@@ -28,6 +28,8 @@ function fromDatabase(row) {
     tanggal: row.tanggal,
     status: row.status,
     data: row.data,
+    correctionOfId: row.correction_of_id,
+    correctionReason: row.correction_reason,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -37,11 +39,39 @@ export async function listDocuments() {
   const client = requireSupabase()
   const { data, error } = await client
     .from('documents')
-    .select('id, nomor, jenis, tujuan, tanggal, status, data, created_at, updated_at')
+    .select('id, nomor, jenis, tujuan, tanggal, status, data, correction_of_id, correction_reason, created_at, updated_at')
     .order('updated_at', { ascending: false })
 
   if (error) throw error
   return data.map(fromDatabase)
+}
+
+export async function listDocumentCancellations() {
+  const client = requireSupabase()
+  const { data, error } = await client
+    .from('document_cancellations')
+    .select('id, document_id, user_id, reason, created_at')
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return data.map((row) => ({
+    id: row.id,
+    documentId: row.document_id,
+    userId: row.user_id,
+    reason: row.reason,
+    createdAt: row.created_at,
+  }))
+}
+
+export async function cancelDocument(documentId, reason) {
+  const client = requireSupabase()
+  const { error } = await client.from('document_cancellations').insert({
+    document_id: documentId,
+    reason: reason.trim(),
+  })
+
+  if (error) throw error
+  notifyChange()
 }
 
 export function createDocumentId() {
@@ -64,10 +94,12 @@ export async function saveDocument(document) {
         tanggal: document.tanggal || null,
         status: document.status,
         data: document.data ?? {},
+        correction_of_id: document.correctionOfId ?? null,
+        correction_reason: document.correctionReason ?? null,
       },
       { onConflict: 'id' },
     )
-    .select('id, nomor, jenis, tujuan, tanggal, status, data, created_at, updated_at')
+    .select('id, nomor, jenis, tujuan, tanggal, status, data, correction_of_id, correction_reason, created_at, updated_at')
     .single()
 
   if (error) throw error

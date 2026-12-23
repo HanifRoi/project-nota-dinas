@@ -1,11 +1,13 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { DocumentDetailModal } from '../components/dashboard/DocumentDetailModal.jsx'
 import { ActionFeedbackModal } from '../components/common/ActionFeedbackModal.jsx'
+import { ArchiveReasonModal } from '../components/history/ArchiveReasonModal.jsx'
 import { HistoryDocumentsTable } from '../components/history/HistoryDocumentsTable.jsx'
 import { DocumentPreview } from '../components/preview/DocumentPreview.jsx'
 import { normalizeFormData } from '../hooks/useNotaDinasForm.js'
 import { useDocuments } from '../hooks/useDocuments.js'
-import { DOCUMENT_STATUS } from '../lib/documents.js'
+import { cancelDocument, createDocumentId, DOCUMENT_STATUS, saveDocument } from '../lib/documents.js'
 import { downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -53,16 +55,69 @@ function HistoryPrintPreview({ document, onClose }) {
 }
 
 export function HistoryPage() {
-  const { documents, loading, error: documentsError } = useDocuments()
-  const printedDocuments = documents.filter(
-    (document) => document.status === DOCUMENT_STATUS.TERCETAK,
-  )
+  const { documents, cancellations, loading, error: documentsError, refresh } = useDocuments()
+  const navigate = useNavigate()
+  const [archiveAction, setArchiveAction] = useState(null)
+  const [archiveBusy, setArchiveBusy] = useState(false)
   const [selectedDocument, setSelectedDocument] = useState(null)
   const [printDocument, setPrintDocument] = useState(null)
   const [busyDocumentId, setBusyDocumentId] = useState(null)
   const [feedback, setFeedback] = useState(null)
 
   const closeDetail = useCallback(() => setSelectedDocument(null), [])
+
+  const printedDocuments = useMemo(() => {
+    const cancellationByDocumentId = new Map(
+      cancellations.map((cancellation) => [cancellation.documentId, cancellation]),
+    )
+    const correctedDocumentIds = new Set(
+      documents
+        .filter(
+          (document) =>
+            document.status === DOCUMENT_STATUS.TERCETAK && document.correctionOfId,
+        )
+        .map((document) => document.correctionOfId),
+    )
+    const draftCorrectionIds = new Set(
+      documents
+        .filter(
+          (document) =>
+            document.status === DOCUMENT_STATUS.DRAFT && document.correctionOfId,
+        )
+        .map((document) => document.correctionOfId),
+    )
+
+    return documents
+      .filter((document) => document.status === DOCUMENT_STATUS.TERCETAK)
+      .map((document) => {
+        const cancellation = cancellationByDocumentId.get(document.id)
+        const archiveStatus = cancellation
+          ? 'Dibatalkan'
+          : correctedDocumentIds.has(document.id)
+            ? 'Dikoreksi'
+            : draftCorrectionIds.has(document.id)
+              ? 'Koreksi diproses'
+              : DOCUMENT_STATUS.TERCETAK
+        const originalDocument = documents.find(
+          (item) => item.id === document.correctionOfId,
+        )
+        const correctionDocument = documents.find(
+          (item) =>
+            item.correctionOfId === document.id &&
+            item.status === DOCUMENT_STATUS.TERCETAK,
+        )
+
+        return {
+          ...document,
+          archiveStatus,
+          cancellation,
+          correctionOfNumber: originalDocument?.nomor ?? null,
+          correctedByNumber: correctionDocument?.nomor ?? null,
+          replacementCorrectionReason: correctionDocument?.correctionReason ?? null,
+          hasPendingCorrection: draftCorrectionIds.has(document.id),
+        }
+      })
+  }, [documents, cancellations])
 
   const handleDownloadWord = async (document) => {
     if (!document.data || typeof document.data !== 'object') {
@@ -106,6 +161,67 @@ export function HistoryPage() {
     setPrintDocument(document)
   }
 
+  const handleArchiveAction = async (reason) => {
+    if (!archiveAction) return
+    const { type, document } = archiveAction
+    if (type === 'correction' && (!document.data || typeof document.data !== 'object')) {
+      setArchiveAction(null)
+      setFeedback({
+        type: 'error',
+        title: 'Data dokumen tidak tersedia',
+        description: 'Data lengkap surat ini tidak ada, jadi draft koreksi tidak bisa dibuat dari arsipnya.',
+        confirmLabel: 'Tutup',
+      })
+      return
+    }
+
+    setArchiveBusy(true)
+    setBusyDocumentId(document.id)
+    setFeedback(null)
+
+    try {
+      if (type === 'cancel') {
+        await cancelDocument(document.id, reason)
+        await refresh()
+        setArchiveAction(null)
+        setFeedback({
+          type: 'success',
+          title: 'Pembatalan tercatat',
+          description: `Surat ${document.nomor} tetap berada di riwayat dengan alasan pembatalan.`,
+          confirmLabel: 'Selesai',
+        })
+      } else {
+        const correctionData = normalizeFormData(document.data)
+        correctionData.nomor = ''
+        const saved = await saveDocument({
+          id: createDocumentId(),
+          nomor: '',
+          jenis: document.jenis || 'Nota Dinas',
+          tujuan: document.tujuan || '',
+          tanggal: document.tanggal,
+          status: DOCUMENT_STATUS.DRAFT,
+          data: correctionData,
+          correctionOfId: document.id,
+          correctionReason: reason,
+        })
+        await refresh()
+        setArchiveAction(null)
+        navigate(`/buat-surat?doc=${encodeURIComponent(saved.id)}`)
+      }
+    } catch (actionError) {
+      setArchiveAction(null)
+      setFeedback({
+        type: 'error',
+        title: type === 'cancel' ? 'Pembatalan gagal dicatat' : 'Draft koreksi gagal dibuat',
+        description: actionError instanceof Error ? actionError.message : String(actionError),
+        confirmLabel: 'Tutup',
+      })
+    } finally {
+      setArchiveBusy(false)
+      setBusyDocumentId(null)
+    }
+  }
+
   const closeFeedback = useCallback(() => setFeedback(null), [])
   const closePrintPreview = useCallback(() => setPrintDocument(null), [])
 
@@ -115,7 +231,8 @@ export function HistoryPage() {
         <header className="max-w-xl">
           <h1 className="text-3xl leading-9 font-semibold text-gray-950">Riwayat Nota Dinas</h1>
           <p className="mt-3 text-sm leading-6 text-zinc-700 sm:text-base">
-            Arsip seluruh nota dinas yang telah selesai dibuat, dicetak, atau diunduh.
+            Surat terbit disimpan sebagai arsip tetap. Koreksi dibuat sebagai draft baru yang tertaut,
+            sedangkan pembatalan dicatat bersama alasannya.
           </p>
         </header>
 
@@ -135,6 +252,8 @@ export function HistoryPage() {
               onView={setSelectedDocument}
               onDownloadWord={handleDownloadWord}
               onPrintPdf={handlePrintPdf}
+              onCorrect={(document) => setArchiveAction({ type: 'correction', document })}
+              onCancel={(document) => setArchiveAction({ type: 'cancel', document })}
               busyDocumentId={busyDocumentId}
             />
           )}
@@ -146,6 +265,13 @@ export function HistoryPage() {
           showEditAction={false}
         />
         <ActionFeedbackModal feedback={feedback} onClose={closeFeedback} />
+        <ArchiveReasonModal
+          key={archiveAction ? `${archiveAction.type}-${archiveAction.document.id}` : 'closed'}
+          action={archiveAction}
+          busy={archiveBusy}
+          onClose={() => setArchiveAction(null)}
+          onSubmit={handleArchiveAction}
+        />
       </div>
       {printDocument && (
         <HistoryPrintPreview

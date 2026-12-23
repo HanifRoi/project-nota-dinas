@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Download, Eye, Printer, Search } from 'lucide-react'
+import { Ban, ChevronDown, Download, Eye, FilePenLine, Printer, Search } from 'lucide-react'
 import { Pagination } from '../dashboard/Pagination.jsx'
 import { StatusBadge } from '../dashboard/StatusBadge.jsx'
 import { formatTanggal } from '../../lib/documents.js'
@@ -26,10 +26,19 @@ function getCreatedDate(document) {
 function getSortValue(document, key) {
   if (key === 'perihal') return getPerihal(document)
   if (key === 'createdAt') return Date.parse(getCreatedDate(document)) || 0
+  if (key === 'status') return document.archiveStatus ?? document.status
   return String(document[key] ?? '')
 }
 
-export function HistoryDocumentsTable({ documents, onView, onDownloadWord, onPrintPdf, busyDocumentId }) {
+export function HistoryDocumentsTable({
+  documents,
+  onView,
+  onDownloadWord,
+  onPrintPdf,
+  onCorrect,
+  onCancel,
+  busyDocumentId,
+}) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState({ key: 'createdAt', direction: 'desc' })
   const [page, setPage] = useState(1)
@@ -42,6 +51,10 @@ export function HistoryDocumentsTable({ documents, onView, onDownloadWord, onPri
         getPerihal(document),
         document.tujuan,
         formatTanggal(getCreatedDate(document)),
+        document.archiveStatus,
+        document.cancellation?.reason,
+        document.correctionReason,
+        document.replacementCorrectionReason,
       ].some((value) => String(value ?? '').toLocaleLowerCase('id').includes(normalizedQuery)),
     )
     const factor = sort.direction === 'asc' ? 1 : -1
@@ -97,16 +110,16 @@ export function HistoryDocumentsTable({ documents, onView, onDownloadWord, onPri
 
         <div className="mt-3 overflow-x-auto">
           <table
-            className="w-full min-w-[1020px] table-fixed border-collapse text-left"
+            className="w-full min-w-[1250px] table-fixed border-collapse text-left"
             aria-label="Riwayat surat tercetak"
           >
             <colgroup>
-              <col className="w-[18%]" />
-              <col className="w-[19%]" />
-              <col className="w-[18%]" />
               <col className="w-[16%]" />
-              <col className="w-[11%]" />
-              <col className="w-[18%]" />
+              <col className="w-[17%]" />
+              <col className="w-[16%]" />
+              <col className="w-[14%]" />
+              <col className="w-[12%]" />
+              <col className="w-[25%]" />
             </colgroup>
             <thead>
               <tr className="border-b border-zinc-200">
@@ -181,7 +194,7 @@ export function HistoryDocumentsTable({ documents, onView, onDownloadWord, onPri
                       {formatTanggal(getCreatedDate(document))}
                     </td>
                     <td className="px-2 py-4 align-middle">
-                      <StatusBadge status={document.status} />
+                      <StatusBadge status={document.archiveStatus ?? document.status} />
                     </td>
                     <td className="px-2 py-4 align-middle">
                       <div className="flex flex-wrap items-center gap-1">
@@ -217,6 +230,42 @@ export function HistoryDocumentsTable({ documents, onView, onDownloadWord, onPri
                           <Printer className="size-4" aria-hidden="true" />
                           <span className="text-[11px] font-medium">PDF</span>
                         </button>
+                        {document.archiveStatus === 'Tercetak' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => onCorrect(document)}
+                              disabled={
+                                busyDocumentId === document.id ||
+                                document.hasPendingCorrection ||
+                                !document.data
+                              }
+                              aria-label={`Buat koreksi untuk ${document.nomor}`}
+                              title={
+                                document.hasPendingCorrection
+                                  ? 'Draft koreksi sudah ada'
+                                  : !document.data
+                                    ? 'Data lengkap surat tidak tersedia'
+                                    : 'Buat koreksi'
+                              }
+                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-amber-700 transition-colors hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                              <FilePenLine className="size-4" aria-hidden="true" />
+                              <span className="text-[11px] font-medium">Koreksi</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onCancel(document)}
+                              disabled={busyDocumentId === document.id || document.hasPendingCorrection}
+                              aria-label={`Batalkan ${document.nomor}`}
+                              title={document.hasPendingCorrection ? 'Tunda pembatalan sampai koreksi draft selesai' : 'Batalkan surat'}
+                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                              <Ban className="size-4" aria-hidden="true" />
+                              <span className="text-[11px] font-medium">Batalkan</span>
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

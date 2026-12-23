@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { RotateCcw } from 'lucide-react'
 import { ActionFeedbackModal } from '../components/common/ActionFeedbackModal.jsx'
@@ -80,6 +81,19 @@ function CreateNotaDinasForm({ docId, document }) {
           </button>
         </div>
       </header>
+
+      {document?.correctionOfId && (
+        <aside className="no-print mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p className="font-semibold">Draft surat koreksi</p>
+          <p className="mt-1 leading-5">
+            Surat ini dibuat sebagai pengganti dari {document.correctionOfNumber || document.correctionOfId}.
+            Alasan: {document.correctionReason}
+          </p>
+          <p className="mt-1 text-xs leading-5">
+            Surat asli tetap tersimpan dan tidak diubah. Tentukan nomor surat baru dan pastikan isi surat secara jelas merujuk pada surat yang dikoreksi. Setelah diterbitkan, status surat asli akan diperbarui di Riwayat.
+          </p>
+        </aside>
+      )}
 
       <div className="create-layout mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
         <div className="no-print flex flex-col gap-5">
@@ -259,6 +273,26 @@ function CreateNotaDinasForm({ docId, document }) {
   )
 }
 
+function LoadedCreateNotaDinas({ docId, document }) {
+  const [wasIssued] = useState(
+    () => Boolean(document && document.status !== 'Draft'),
+  )
+
+  if (wasIssued) {
+    return (
+      <section className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
+        <h1 className="text-xl font-semibold text-amber-950">Surat terbit tidak dapat diedit</h1>
+        <p className="mt-2 text-sm leading-6 text-amber-900">
+          Arsip surat yang sudah diterbitkan bersifat tetap. Buka Riwayat dan pilih
+          {' '}<strong>Buat Koreksi</strong> untuk membuat draft pengganti yang tertaut ke surat ini.
+        </p>
+      </section>
+    )
+  }
+
+  return <CreateNotaDinasForm key={docId ?? 'new'} docId={docId} document={document} />
+}
+
 export function CreateNotaDinasPage() {
   const [searchParams] = useSearchParams()
   const docId = searchParams.get('doc')
@@ -284,5 +318,18 @@ export function CreateNotaDinasPage() {
     )
   }
 
-  return <CreateNotaDinasForm key={docId ?? 'new'} docId={docId} document={document} />
+  const sourceDocument = document
+    ? {
+        ...document,
+        correctionOfNumber: documents.find((item) => item.id === document.correctionOfId)?.nomor,
+      }
+    : null
+
+  return (
+    <LoadedCreateNotaDinas
+      key={docId ?? 'new'}
+      docId={docId}
+      document={sourceDocument}
+    />
+  )
 }

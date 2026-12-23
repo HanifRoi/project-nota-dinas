@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, Eye, Trash2 } from 'lucide-react'
-import { formatTanggal } from '../../lib/documents.js'
+import { DOCUMENT_STATUS, formatTanggal } from '../../lib/documents.js'
 import { Pagination } from './Pagination.jsx'
 import { StatusBadge } from './StatusBadge.jsx'
 
@@ -112,15 +112,17 @@ export function RecentDocumentsTable({ documents, onView, onDelete }) {
                       >
                         <Eye className="size-4" aria-hidden="true" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(doc)}
-                        aria-label={`Hapus dokumen ${doc.nomor}`}
-                        title="Hapus"
-                        className="rounded-md p-1 text-red-700 transition-colors hover:bg-red-50"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </button>
+                      {doc.status === DOCUMENT_STATUS.DRAFT && (
+                        <button
+                          type="button"
+                          onClick={() => onDelete(doc)}
+                          aria-label={`Hapus draft ${doc.nomor}`}
+                          title="Hapus draft"
+                          className="rounded-md p-1 text-red-700 transition-colors hover:bg-red-50"
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

@@ -1,18 +1,26 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from './useAuth.js'
-import { DOCUMENTS_CHANGED_EVENT, listDocuments } from '../lib/documents.js'
+import {
+  DOCUMENTS_CHANGED_EVENT,
+  listDocumentCancellations,
+  listDocuments,
+} from '../lib/documents.js'
 
 export function useDocuments() {
   const { user } = useAuth()
   const [documents, setDocuments] = useState([])
+  const [cancellations, setCancellations] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
   const refresh = useCallback(() => {
     if (!user) return
     setError(null)
-    listDocuments()
-      .then(setDocuments)
+    return Promise.all([listDocuments(), listDocumentCancellations()])
+      .then(([nextDocuments, nextCancellations]) => {
+        setDocuments(nextDocuments)
+        setCancellations(nextCancellations)
+      })
       .catch((loadError) => {
         setError(loadError instanceof Error ? loadError.message : String(loadError))
       })
@@ -22,9 +30,12 @@ export function useDocuments() {
     if (!user) return undefined
 
     let active = true
-    listDocuments()
-      .then((result) => {
-        if (active) setDocuments(result)
+    Promise.all([listDocuments(), listDocumentCancellations()])
+      .then(([nextDocuments, nextCancellations]) => {
+        if (active) {
+          setDocuments(nextDocuments)
+          setCancellations(nextCancellations)
+        }
       })
       .catch((loadError) => {
         if (active) {
@@ -41,5 +52,5 @@ export function useDocuments() {
     }
   }, [refresh, user])
 
-  return { documents, loading, error, refresh }
+  return { documents, cancellations, loading, error, refresh }
 }
