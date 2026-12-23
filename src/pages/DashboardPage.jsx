@@ -7,17 +7,23 @@ import { useDocuments } from '../hooks/useDocuments.js'
 import { deleteDocument, getDocumentStats } from '../lib/documents.js'
 
 export function DashboardPage() {
-  const documents = useDocuments()
+  const { documents, loading, error: documentsError } = useDocuments()
   const [selectedDocument, setSelectedDocument] = useState(null)
+  const [actionError, setActionError] = useState(null)
   const stats = getDocumentStats(documents)
 
   const closeDetail = useCallback(() => setSelectedDocument(null), [])
 
-  const handleDelete = (doc) => {
+  const handleDelete = async (doc) => {
     const confirmed = window.confirm(`Hapus dokumen dengan nomor ${doc.nomor}?`)
     if (!confirmed) return
-    deleteDocument(doc.id)
-    if (selectedDocument?.id === doc.id) setSelectedDocument(null)
+    setActionError(null)
+    try {
+      await deleteDocument(doc.id)
+      if (selectedDocument?.id === doc.id) setSelectedDocument(null)
+    } catch (deleteError) {
+      setActionError(deleteError instanceof Error ? deleteError.message : String(deleteError))
+    }
   }
 
   return (
@@ -54,12 +60,21 @@ export function DashboardPage() {
 
       <div className="mt-6 rounded-3xl bg-white p-6">
         <h2 className="text-lg leading-7 font-semibold text-gray-950">Dokumen Terkini</h2>
+        {(documentsError || actionError) && (
+          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            Gagal memproses dokumen: {actionError ?? documentsError}
+          </p>
+        )}
         <div className="mt-2">
-          <RecentDocumentsTable
-            documents={documents}
-            onView={setSelectedDocument}
-            onDelete={handleDelete}
-          />
+          {loading ? (
+            <p className="py-8 text-center text-sm text-zinc-500">Memuat dokumen…</p>
+          ) : documentsError ? null : (
+            <RecentDocumentsTable
+              documents={documents}
+              onView={setSelectedDocument}
+              onDelete={handleDelete}
+            />
+          )}
         </div>
       </div>
 

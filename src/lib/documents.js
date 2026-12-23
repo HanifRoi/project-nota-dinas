@@ -1,4 +1,5 @@
-export const STORAGE_KEY = 'nota-dinas:documents:v1'
+import { supabase } from './supabase.js'
+
 export const DOCUMENTS_CHANGED_EVENT = 'nota-dinas:documents-changed'
 
 export const DOCUMENT_STATUS = {
@@ -7,85 +8,10 @@ export const DOCUMENT_STATUS = {
   ERROR: 'Error',
 }
 
-const SEED_DOCUMENTS = [
-  {
-    id: 'seed-1',
-    nomor: 'WP.13.PAS.38/UM.03.01/12/2026',
-    jenis: 'Nota Dinas',
-    tujuan: 'Kepala Kantor Wilayah',
-    tanggal: '2026-12-20',
-    status: DOCUMENT_STATUS.TERCETAK,
-    data: null,
-    createdAt: '2026-12-20T08:00:00.000Z',
-    updatedAt: '2026-12-20T08:00:00.000Z',
-  },
-  {
-    id: 'seed-2',
-    nomor: 'WP.13.PAS.38/UM.03.01/11/2026',
-    jenis: 'Nota Dinas',
-    tujuan: 'Seluruh Pegawai',
-    tanggal: '2026-12-18',
-    status: DOCUMENT_STATUS.DRAFT,
-    data: null,
-    createdAt: '2026-12-18T09:30:00.000Z',
-    updatedAt: '2026-12-18T09:30:00.000Z',
-  },
-  {
-    id: 'seed-3',
-    nomor: 'WP.13.PAS.38/UM.03.01/10/2026',
-    jenis: 'Nota Dinas',
-    tujuan: 'Kepala Rutan Kelas IIB Kebumen',
-    tanggal: '2026-12-15',
-    status: DOCUMENT_STATUS.TERCETAK,
-    data: null,
-    createdAt: '2026-12-15T10:15:00.000Z',
-    updatedAt: '2026-12-15T10:15:00.000Z',
-  },
-  {
-    id: 'seed-4',
-    nomor: 'WP.13.PAS.38/UM.03.01/09/2026',
-    jenis: 'Nota Dinas',
-    tujuan: 'Peserta Magang',
-    tanggal: '2026-12-12',
-    status: DOCUMENT_STATUS.ERROR,
-    data: null,
-    createdAt: '2026-12-12T11:00:00.000Z',
-    updatedAt: '2026-12-12T11:00:00.000Z',
-  },
-  {
-    id: 'seed-5',
-    nomor: 'WP.13.PAS.38/UM.03.01/08/2026',
-    jenis: 'Nota Dinas',
-    tujuan: 'Pejabat Struktural',
-    tanggal: '2026-12-10',
-    status: DOCUMENT_STATUS.TERCETAK,
-    data: null,
-    createdAt: '2026-12-10T08:45:00.000Z',
-    updatedAt: '2026-12-10T08:45:00.000Z',
-  },
-  {
-    id: 'seed-6',
-    nomor: 'WP.13.PAS.38/UM.03.01/07/2026',
-    jenis: 'Nota Dinas',
-    tujuan: 'Mahasiswa PPL',
-    tanggal: '2026-12-08',
-    status: DOCUMENT_STATUS.TERCETAK,
-    data: null,
-    createdAt: '2026-12-08T13:20:00.000Z',
-    updatedAt: '2026-12-08T13:20:00.000Z',
-  },
-  {
-    id: 'seed-7',
-    nomor: 'WP.13.PAS.38/UM.03.01/06/2026',
-    jenis: 'Nota Dinas',
-    tujuan: 'Seluruh Pegawai',
-    tanggal: '2026-12-05',
-    status: DOCUMENT_STATUS.DRAFT,
-    data: null,
-    createdAt: '2026-12-05T07:10:00.000Z',
-    updatedAt: '2026-12-05T07:10:00.000Z',
-  },
-]
+function requireSupabase() {
+  if (!supabase) throw new Error('Konfigurasi Supabase belum tersedia.')
+  return supabase
+}
 
 function notifyChange() {
   if (typeof window !== 'undefined') {
@@ -93,76 +19,67 @@ function notifyChange() {
   }
 }
 
-function getSeedDocuments() {
-  return SEED_DOCUMENTS.map((doc) => ({ ...doc }))
-}
-
-function persistDocuments(documents) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(documents))
-  notifyChange()
-}
-
-export function loadDocuments() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw === null) {
-      const seeded = getSeedDocuments()
-      persistDocuments(seeded)
-      return seeded
-    }
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return getSeedDocuments()
+function fromDatabase(row) {
+  return {
+    id: row.id,
+    nomor: row.nomor,
+    jenis: row.jenis,
+    tujuan: row.tujuan,
+    tanggal: row.tanggal,
+    status: row.status,
+    data: row.data,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   }
+}
+
+export async function listDocuments() {
+  const client = requireSupabase()
+  const { data, error } = await client
+    .from('documents')
+    .select('id, nomor, jenis, tujuan, tanggal, status, data, created_at, updated_at')
+    .order('updated_at', { ascending: false })
+
+  if (error) throw error
+  return data.map(fromDatabase)
 }
 
 export function createDocumentId() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
   }
-  return `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  throw new Error('Browser ini tidak mendukung pembuatan ID dokumen yang aman.')
 }
 
-export function saveDocument(document) {
-  const documents = loadDocuments()
-  const now = new Date().toISOString()
-  const index = documents.findIndex((item) => item.id === document.id)
+export async function saveDocument(document) {
+  const client = requireSupabase()
+  const { data, error } = await client
+    .from('documents')
+    .upsert(
+      {
+        id: document.id ?? createDocumentId(),
+        nomor: document.nomor,
+        jenis: document.jenis,
+        tujuan: document.tujuan,
+        tanggal: document.tanggal || null,
+        status: document.status,
+        data: document.data ?? {},
+      },
+      { onConflict: 'id' },
+    )
+    .select('id, nomor, jenis, tujuan, tanggal, status, data, created_at, updated_at')
+    .single()
 
-  if (index >= 0) {
-    const updated = {
-      ...documents[index],
-      ...document,
-      id: documents[index].id,
-      createdAt: documents[index].createdAt ?? now,
-      updatedAt: now,
-    }
-    const next = [...documents]
-    next[index] = updated
-    persistDocuments(next)
-    return updated
-  }
-
-  const created = {
-    ...document,
-    id: document.id ?? createDocumentId(),
-    createdAt: document.createdAt ?? now,
-    updatedAt: now,
-  }
-  persistDocuments([created, ...documents])
-  return created
+  if (error) throw error
+  notifyChange()
+  return fromDatabase(data)
 }
 
-export function deleteDocument(id) {
-  const next = loadDocuments().filter((item) => item.id !== id)
-  persistDocuments(next)
-  return next
-}
-
-export function resetDocumentsToSeed() {
-  const seeded = getSeedDocuments()
-  persistDocuments(seeded)
-  return seeded
+export async function deleteDocument(id) {
+  const client = requireSupabase()
+  const { error } = await client.from('documents').delete().eq('id', id)
+  if (error) throw error
+  notifyChange()
 }
 
 export function getDocumentStats(documents) {

@@ -1,5 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
 import { ReferenceIcon } from '../common/ReferenceIcon.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
@@ -9,6 +11,23 @@ const NAV_ITEMS = [
 ]
 
 export function TopNavigation() {
+  const { user, signOut } = useAuth()
+  const initials = (user?.email ?? 'AD')
+    .split('@')[0]
+    .split(/[._-]/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('')
+
+  const handleSignOut = async () => {
+    try {
+      await signOut()
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   return (
     <header className="app-sidebar sticky top-0 z-30 w-full border-b border-zinc-100 bg-white shadow-[0px_1px_3px_0px_rgba(0,0,0,0.06)]">
       <div className="mx-auto flex min-h-20 max-w-[1280px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-3 sm:px-8 lg:px-10">
@@ -61,7 +80,7 @@ export function TopNavigation() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 items-center gap-3">
           <div
             className="inline-flex items-center gap-2 text-zinc-500"
             title="Mode gelap"
@@ -69,12 +88,24 @@ export function TopNavigation() {
             <ReferenceIcon name="darkMode" />
             <span className="hidden text-xs font-medium sm:inline">Light</span>
           </div>
-          <div className="flex size-9 items-center justify-center" title="Pengguna">
-            <span className="relative flex size-8 items-center justify-center rounded-full bg-slate-100 ring-1 ring-zinc-200">
-              <span className="text-[10px] font-semibold text-slate-700">AD</span>
-              <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full border border-white bg-emerald-700" />
-            </span>
-          </div>
+          <span className="hidden max-w-36 truncate text-xs text-zinc-600 lg:inline" title={user?.email}>
+            {user?.email}
+          </span>
+          <span
+            className="flex size-8 items-center justify-center rounded-full bg-slate-100 text-[10px] font-semibold text-slate-700 ring-1 ring-zinc-200"
+            title={user?.email}
+          >
+            {initials}
+          </span>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            aria-label="Keluar"
+            title="Keluar"
+            className="rounded-lg p-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-gray-950"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </header>

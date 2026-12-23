@@ -1,18 +1,45 @@
-import { useEffect, useState } from 'react'
-import { DOCUMENTS_CHANGED_EVENT, loadDocuments } from '../lib/documents.js'
+import { useCallback, useEffect, useState } from 'react'
+import { useAuth } from './useAuth.js'
+import { DOCUMENTS_CHANGED_EVENT, listDocuments } from '../lib/documents.js'
 
 export function useDocuments() {
-  const [documents, setDocuments] = useState(loadDocuments)
+  const { user } = useAuth()
+  const [documents, setDocuments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const refresh = useCallback(() => {
+    if (!user) return
+    setError(null)
+    listDocuments()
+      .then(setDocuments)
+      .catch((loadError) => {
+        setError(loadError instanceof Error ? loadError.message : String(loadError))
+      })
+  }, [user])
 
   useEffect(() => {
-    const refresh = () => setDocuments(loadDocuments())
-    window.addEventListener(DOCUMENTS_CHANGED_EVENT, refresh)
-    window.addEventListener('storage', refresh)
-    return () => {
-      window.removeEventListener(DOCUMENTS_CHANGED_EVENT, refresh)
-      window.removeEventListener('storage', refresh)
-    }
-  }, [])
+    if (!user) return undefined
 
-  return documents
+    let active = true
+    listDocuments()
+      .then((result) => {
+        if (active) setDocuments(result)
+      })
+      .catch((loadError) => {
+        if (active) {
+          setError(loadError instanceof Error ? loadError.message : String(loadError))
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    window.addEventListener(DOCUMENTS_CHANGED_EVENT, refresh)
+    return () => {
+      active = false
+      window.removeEventListener(DOCUMENTS_CHANGED_EVENT, refresh)
+    }
+  }, [refresh, user])
+
+  return { documents, loading, error, refresh }
 }

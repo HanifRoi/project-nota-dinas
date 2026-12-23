@@ -4,7 +4,6 @@ import {
   DOCUMENT_STATUS,
   createDocumentId,
   formatTanggal,
-  loadDocuments,
   parseTanggal,
   saveDocument,
 } from '../lib/documents.js'
@@ -38,9 +37,9 @@ function loadDraft() {
   return DEFAULT_DATA
 }
 
-function loadInitialState(docId) {
+function loadInitialState(docId, document) {
   if (docId) {
-    const doc = loadDocuments().find((item) => item.id === docId)
+    const doc = document
     if (doc) {
       if (doc.data) {
         return { data: normalizeFormData(doc.data), currentDocId: doc.id }
@@ -64,8 +63,8 @@ function loadInitialState(docId) {
   return { data: loadDraft(), currentDocId: null }
 }
 
-export function useNotaDinasForm(docId) {
-  const [initial] = useState(() => loadInitialState(docId))
+export function useNotaDinasForm(docId, document) {
+  const [initial] = useState(() => loadInitialState(docId, document))
   const [data, setData] = useState(initial.data)
   const [currentDocId, setCurrentDocId] = useState(initial.currentDocId)
   const [busy, setBusy] = useState(false)
@@ -126,9 +125,9 @@ export function useNotaDinasForm(docId) {
     setError(null)
   }
 
-  const persistDocument = (status) => {
+  const persistDocument = async (status) => {
     const yth = cleanList(data.yth)
-    const saved = saveDocument({
+    const saved = await saveDocument({
       id: currentDocId ?? createDocumentId(),
       nomor: data.nomor.trim() || 'Tanpa Nomor',
       jenis: 'Nota Dinas',
@@ -141,14 +140,17 @@ export function useNotaDinasForm(docId) {
     return saved
   }
 
-  const handleSaveDraft = () => {
+  const handleSaveDraft = async () => {
+    setBusy(true)
     setError(null)
     try {
-      persistDocument(DOCUMENT_STATUS.DRAFT)
+      await persistDocument(DOCUMENT_STATUS.DRAFT)
       setNotice('Draft berhasil disimpan.')
     } catch (err) {
       setNotice(null)
       setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -159,7 +161,7 @@ export function useNotaDinasForm(docId) {
     try {
       const bytes = await generateDocx(data)
       downloadBytes(bytes, `${suggestFilename(data)}.docx`, DOCX_MIME)
-      persistDocument(DOCUMENT_STATUS.TERCETAK)
+      await persistDocument(DOCUMENT_STATUS.TERCETAK)
       setNotice('Word berhasil diunduh dan dokumen tercatat di riwayat.')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -168,16 +170,19 @@ export function useNotaDinasForm(docId) {
     }
   }
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
+    setBusy(true)
     setError(null)
     setNotice(null)
     try {
-      persistDocument(DOCUMENT_STATUS.TERCETAK)
+      await persistDocument(DOCUMENT_STATUS.TERCETAK)
       setNotice('Dokumen tercatat di riwayat.')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+      window.print()
     }
-    window.print()
   }
 
   return {

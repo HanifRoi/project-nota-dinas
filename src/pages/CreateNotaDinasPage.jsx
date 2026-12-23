@@ -8,6 +8,7 @@ import { SignatureSection } from '../components/create/SignatureSection.jsx'
 import { TextAreaField } from '../components/create/fields/TextAreaField.jsx'
 import { TextField } from '../components/create/fields/TextField.jsx'
 import { DocumentPreview } from '../components/preview/DocumentPreview.jsx'
+import { useDocuments } from '../hooks/useDocuments.js'
 import { useNotaDinasForm } from '../hooks/useNotaDinasForm.js'
 
 const actionButtonClass =
@@ -16,8 +17,8 @@ const actionButtonClass =
 const highlightedActionButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition-colors disabled:cursor-default disabled:opacity-60'
 
-function CreateNotaDinasForm({ docId }) {
-  const form = useNotaDinasForm(docId)
+function CreateNotaDinasForm({ docId, document }) {
+  const form = useNotaDinasForm(docId, document)
   const { data } = form
 
   const handleReset = () => {
@@ -50,6 +51,7 @@ function CreateNotaDinasForm({ docId }) {
           <button
             type="button"
             onClick={form.handleSaveDraft}
+            disabled={form.busy}
             className={`${highlightedActionButtonClass} bg-[#df8718] hover:bg-[#c97612]`}
           >
             <ReferenceIcon className="size-4" name="draft" />
@@ -67,6 +69,7 @@ function CreateNotaDinasForm({ docId }) {
           <button
             type="button"
             onClick={form.handlePrint}
+            disabled={form.busy}
             className={`${highlightedActionButtonClass} bg-[#108461] hover:bg-[#0b7052]`}
           >
             <ReferenceIcon className="size-4" name="print" />
@@ -265,6 +268,27 @@ function CreateNotaDinasForm({ docId }) {
 export function CreateNotaDinasPage() {
   const [searchParams] = useSearchParams()
   const docId = searchParams.get('doc')
+  const { documents, loading, error } = useDocuments()
 
-  return <CreateNotaDinasForm key={docId ?? 'new'} docId={docId} />
+  if (loading) {
+    return <p className="rounded-xl bg-white p-5 text-sm text-zinc-600">Memuat dokumen…</p>
+  }
+  if (error) {
+    return (
+      <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        Gagal memuat dokumen: {error}
+      </p>
+    )
+  }
+
+  const document = docId ? documents.find((item) => item.id === docId) : null
+  if (docId && !document) {
+    return (
+      <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+        Dokumen tidak ditemukan atau kamu tidak memiliki akses.
+      </p>
+    )
+  }
+
+  return <CreateNotaDinasForm key={docId ?? 'new'} docId={docId} document={document} />
 }
