@@ -3,10 +3,12 @@ import { DEFAULT_DATA, PETUGAS_LABELS } from '../lib/defaults.js'
 import {
   DOCUMENT_STATUS,
   createDocumentId,
+  createDocument,
   formatTanggal,
   parseTanggal,
-  saveDocument,
+  updateDocument,
 } from '../lib/documents.js'
+import { getErrorMessage } from '../lib/errors.js'
 import { cleanList, downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
 import { getMissingNotaDinasFields, SIFAT_OPTIONS } from '../lib/validateNotaDinas.js'
 
@@ -141,10 +143,12 @@ export function useNotaDinasForm(docId, document) {
       correctionOfId,
       correctionReason,
     }
-    let saved = await saveDocument(documentData)
+    let saved = currentDocId
+      ? await updateDocument(documentData)
+      : await createDocument(documentData)
     setCurrentDocId(saved.id)
     if (status !== DOCUMENT_STATUS.DRAFT && saved.status !== status) {
-      saved = await saveDocument({ ...documentData, id: saved.id, status })
+      saved = await updateDocument({ ...documentData, id: saved.id, status })
     }
     setCurrentDocId(saved.id)
     return saved
@@ -165,7 +169,7 @@ export function useNotaDinasForm(docId, document) {
       setFeedback({
         type: 'error',
         title: 'Draft gagal disimpan',
-        description: err instanceof Error ? err.message : String(err),
+        description: getErrorMessage(err),
         confirmLabel: 'Tutup',
       })
     } finally {
@@ -190,8 +194,8 @@ export function useNotaDinasForm(docId, document) {
     setFeedback(null)
     try {
       const bytes = await generateDocx(data)
-      downloadBytes(bytes, `${suggestFilename(data)}.docx`, DOCX_MIME)
       await persistDocument(DOCUMENT_STATUS.TERCETAK)
+      downloadBytes(bytes, `${suggestFilename(data)}.docx`, DOCX_MIME)
       setFeedback({
         type: 'success',
         title: 'Dokumen berhasil diunduh',
@@ -202,7 +206,7 @@ export function useNotaDinasForm(docId, document) {
       setFeedback({
         type: 'error',
         title: 'Dokumen gagal diunduh',
-        description: err instanceof Error ? err.message : String(err),
+        description: getErrorMessage(err),
         confirmLabel: 'Tutup',
       })
     } finally {
@@ -226,7 +230,7 @@ export function useNotaDinasForm(docId, document) {
       setFeedback({
         type: 'error',
         title: 'Dokumen gagal disiapkan',
-        description: err instanceof Error ? err.message : String(err),
+        description: getErrorMessage(err),
         confirmLabel: 'Tutup',
       })
     } finally {

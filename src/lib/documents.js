@@ -125,24 +125,39 @@ export function createDocumentId() {
   throw new Error('Browser ini tidak mendukung pembuatan ID dokumen yang aman.')
 }
 
-export async function saveDocument(document) {
+function toDatabaseDocument(document) {
+  return {
+    nomor: document.nomor,
+    jenis: document.jenis,
+    tujuan: document.tujuan,
+    tanggal: document.tanggal || null,
+    status: document.status,
+    data: document.data ?? {},
+    correction_of_id: document.correctionOfId ?? null,
+    correction_reason: document.correctionReason ?? null,
+  }
+}
+
+export async function createDocument(document) {
   const client = requireSupabase()
   const { data, error } = await client
     .from('documents')
-    .upsert(
-      {
-        id: document.id ?? createDocumentId(),
-        nomor: document.nomor,
-        jenis: document.jenis,
-        tujuan: document.tujuan,
-        tanggal: document.tanggal || null,
-        status: document.status,
-        data: document.data ?? {},
-        correction_of_id: document.correctionOfId ?? null,
-        correction_reason: document.correctionReason ?? null,
-      },
-      { onConflict: 'id' },
-    )
+    .insert({ ...toDatabaseDocument(document), id: document.id ?? createDocumentId() })
+    .select('id, nomor, jenis, tujuan, tanggal, status, data, correction_of_id, correction_reason, created_at, updated_at')
+    .single()
+
+  if (error) throw error
+  notifyChange()
+  return fromDatabase(data)
+}
+
+export async function updateDocument(document) {
+  if (!document.id) throw new Error('ID dokumen wajib diisi untuk memperbarui dokumen.')
+  const client = requireSupabase()
+  const { data, error } = await client
+    .from('documents')
+    .update(toDatabaseDocument(document))
+    .eq('id', document.id)
     .select('id, nomor, jenis, tujuan, tanggal, status, data, correction_of_id, correction_reason, created_at, updated_at')
     .single()
 

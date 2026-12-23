@@ -7,11 +7,12 @@ import { HistoryDocumentsTable } from '../components/history/HistoryDocumentsTab
 import { DocumentPreview } from '../components/preview/DocumentPreview.jsx'
 import { normalizeFormData } from '../hooks/useNotaDinasForm.js'
 import { useDocuments } from '../hooks/useDocuments.js'
+import { getErrorMessage } from '../lib/errors.js'
 import {
   cancelDocument,
   createDocumentId,
+  createDocument,
   DOCUMENT_STATUS,
-  saveDocument,
   withArchiveStatus,
 } from '../lib/documents.js'
 import { downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
@@ -101,7 +102,7 @@ export function HistoryPage() {
       setFeedback({
         type: 'error',
         title: 'Word gagal diunduh',
-        description: exportError instanceof Error ? exportError.message : String(exportError),
+        description: getErrorMessage(exportError),
         confirmLabel: 'Tutup',
       })
     } finally {
@@ -154,7 +155,7 @@ export function HistoryPage() {
       } else {
         const correctionData = normalizeFormData(document.data)
         correctionData.nomor = ''
-        const saved = await saveDocument({
+        const saved = await createDocument({
           id: createDocumentId(),
           nomor: '',
           jenis: document.jenis || 'Nota Dinas',
@@ -174,7 +175,7 @@ export function HistoryPage() {
       setFeedback({
         type: 'error',
         title: type === 'cancel' ? 'Pembatalan gagal dicatat' : 'Draft koreksi gagal dibuat',
-        description: actionError instanceof Error ? actionError.message : String(actionError),
+        description: getErrorMessage(actionError),
         confirmLabel: 'Tutup',
       })
     } finally {

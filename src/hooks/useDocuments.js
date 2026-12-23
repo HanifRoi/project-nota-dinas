@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from './useAuth.js'
+import { getErrorMessage } from '../lib/errors.js'
 import {
   DOCUMENTS_CHANGED_EVENT,
   listDocumentCancellations,
@@ -22,7 +23,7 @@ export function useDocuments() {
         setCancellations(nextCancellations)
       })
       .catch((loadError) => {
-        setError(loadError instanceof Error ? loadError.message : String(loadError))
+        setError(getErrorMessage(loadError))
       })
   }, [user])
 
@@ -39,7 +40,7 @@ export function useDocuments() {
       })
       .catch((loadError) => {
         if (active) {
-          setError(loadError instanceof Error ? loadError.message : String(loadError))
+          setError(getErrorMessage(loadError))
         }
       })
       .finally(() => {
