@@ -88,6 +88,17 @@ Data dokumen dan akun disimpan di Supabase. Form baru dimulai kosong; isian hany
 - `document_cancellations` — catatan lama yang sudah tersimpan tetap ditampilkan; pencatatan baru
   melalui UI dinonaktifkan sampai prosedur pembatalan ditentukan.
 
+### Migrasi database
+
+Untuk proyek Supabase baru, jalankan isi file SQL berikut melalui **SQL Editor**, satu per satu
+sesuai urutan. Pastikan setiap query berhasil sebelum menjalankan file berikutnya:
+
+1. `supabase/migrations/202612230000_documents_base.sql`
+2. `supabase/migrations/202612230001_auditable_document_history.sql`
+3. `supabase/migrations/202612230002_unique_issued_document_numbers.sql`
+4. `supabase/migrations/202612230003_allow_same_number_for_corrections.sql`
+5. `supabase/migrations/202612230004_allow_editing_correction_number.sql`
+
 Alur simpan dari halaman Buat Nota Dinas:
 
 - **Simpan Draft** → menyimpan dokumen berstatus `Draft`.
