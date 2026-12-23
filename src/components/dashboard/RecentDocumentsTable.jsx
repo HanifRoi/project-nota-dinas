@@ -1,8 +1,8 @@
-import { Eye, Trash2 } from 'lucide-react'
-import { DOCUMENT_STATUS, formatTanggal } from '../../lib/documents.js'
+import { Eye } from 'lucide-react'
+import { formatTanggal } from '../../lib/documents.js'
 import { StatusBadge } from './StatusBadge.jsx'
 
-export function RecentDocumentsTable({ documents, onView, onDelete }) {
+export function RecentDocumentsTable({ documents, onView }) {
   const recentDocuments = [...documents]
     .sort(
       (left, right) =>
@@ -74,17 +74,6 @@ export function RecentDocumentsTable({ documents, onView, onDelete }) {
                       >
                         <Eye className="size-4" aria-hidden="true" />
                       </button>
-                      {doc.status === DOCUMENT_STATUS.DRAFT && (
-                        <button
-                          type="button"
-                          onClick={() => onDelete(doc)}
-                          aria-label={`Hapus draft ${doc.nomor}`}
-                          title="Hapus draft"
-                          className="rounded-md p-1 text-red-700 transition-colors hover:bg-red-50"
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                        </button>
-                      )}
                     </div>
                   </td>
                 </tr>

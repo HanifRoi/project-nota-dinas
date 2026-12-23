@@ -4,34 +4,15 @@ import { DocumentDetailModal } from '../components/dashboard/DocumentDetailModal
 import { RecentDocumentsTable } from '../components/dashboard/RecentDocumentsTable.jsx'
 import { StatCard } from '../components/dashboard/StatCard.jsx'
 import { useDocuments } from '../hooks/useDocuments.js'
-import {
-  deleteDocument,
-  DOCUMENT_STATUS,
-  getDocumentStats,
-  withArchiveStatus,
-} from '../lib/documents.js'
+import { getDocumentStats, withArchiveStatus } from '../lib/documents.js'
 
 export function DashboardPage() {
   const { documents, cancellations, loading, error: documentsError } = useDocuments()
   const [selectedDocument, setSelectedDocument] = useState(null)
-  const [actionError, setActionError] = useState(null)
   const stats = getDocumentStats(documents)
   const recentDocuments = withArchiveStatus(documents, cancellations)
 
   const closeDetail = useCallback(() => setSelectedDocument(null), [])
-
-  const handleDelete = async (doc) => {
-    if (doc.status !== DOCUMENT_STATUS.DRAFT) return
-    const confirmed = window.confirm(`Hapus dokumen dengan nomor ${doc.nomor}?`)
-    if (!confirmed) return
-    setActionError(null)
-    try {
-      await deleteDocument(doc.id)
-      if (selectedDocument?.id === doc.id) setSelectedDocument(null)
-    } catch (deleteError) {
-      setActionError(deleteError instanceof Error ? deleteError.message : String(deleteError))
-    }
-  }
 
   return (
     <section>
@@ -70,9 +51,9 @@ export function DashboardPage() {
           <h2 className="text-lg leading-7 font-semibold text-gray-950">Dokumen Terkini</h2>
           <span className="text-xs text-zinc-500">5 terbaru</span>
         </div>
-        {(documentsError || actionError) && (
+        {documentsError && (
           <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            Gagal memproses dokumen: {actionError ?? documentsError}
+            Gagal memuat dokumen: {documentsError}
           </p>
         )}
         <div className="mt-2">
@@ -82,7 +63,6 @@ export function DashboardPage() {
             <RecentDocumentsTable
               documents={recentDocuments}
               onView={setSelectedDocument}
-              onDelete={handleDelete}
             />
           )}
         </div>
