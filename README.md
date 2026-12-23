@@ -22,8 +22,8 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Cetak ulang atau unduh ulang dapat dilakukan setelah surat tersimpan maupun dari Riwayat;
   surat berstatus Tercetak tidak diedit.
 - Nomor surat pada dokumen terbit harus unik per akun (tanpa membedakan kapital dan spasi tepi),
-  kecuali koreksi tertaut yang mempertahankan nomor surat asal. Cetak ulang dari Riwayat tetap
-  memakai arsip dan nomor yang sama.
+  kecuali koreksi tertaut yang boleh memakai nomor asal atau nomor baru. Nomor koreksi yang baru
+  tetap harus unik terhadap surat lain. Cetak ulang dari Riwayat tetap memakai arsip dan nomor yang sama.
 
 ### Riwayat
 - Menampilkan arsip dokumen terbit, dengan aksi detail, Word, PDF, dan koreksi tertaut.

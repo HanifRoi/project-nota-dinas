@@ -111,8 +111,8 @@ function CreateNotaDinasForm({ docId, document }) {
             Alasan: {document.correctionReason}
           </p>
           <p className="mt-1 text-xs leading-5">
-            Nomor surat dipertahankan sama dengan arsip asal. Koreksi ini untuk memperbaiki isi;
-            surat asli tetap tersimpan dan tidak diubah.
+            Nomor surat boleh tetap sama atau diubah jika nomornya yang keliru. Surat asli tetap
+            tersimpan dan tidak diubah.
           </p>
         </aside>
       )}
@@ -129,10 +129,10 @@ function CreateNotaDinasForm({ docId, document }) {
               value={data.nomor}
               onChange={(value) => form.patch('nomor', value)}
               placeholder="Contoh: 123/ND/2026"
-              disabled={form.issued || Boolean(document?.correctionOfId)}
+              disabled={form.issued}
               hint={
                 document?.correctionOfId
-                  ? 'Mengikuti nomor surat asal dan tidak dapat diubah pada draft koreksi.'
+                  ? 'Boleh gunakan nomor asal atau ubah jika nomornya yang dikoreksi. Nomor harus tetap unik terhadap surat lain.'
                   : undefined
               }
             />
