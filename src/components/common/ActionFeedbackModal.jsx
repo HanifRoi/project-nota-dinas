@@ -52,7 +52,7 @@ export function ActionFeedbackModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-gray-950/45 p-4 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
       role="presentation"
       onClick={onClose}
     >

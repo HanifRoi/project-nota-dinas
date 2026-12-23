@@ -28,3 +28,34 @@
     font: inherit;
   }
 }
+
+.app-theme[data-theme='dark'] {
+  color-scheme: dark;
+  --color-white: #17212f;
+  --color-neutral-50: #0b1220;
+  --color-neutral-100: #131d2b;
+  --color-zinc-50: #111a28;
+  --color-zinc-100: #243142;
+  --color-zinc-200: #334155;
+  --color-zinc-300: #475569;
+  --color-zinc-400: #94a3b8;
+  --color-zinc-500: #a9b5c5;
+  --color-zinc-600: #cbd5e1;
+  --color-zinc-700: #e2e8f0;
+  --color-zinc-800: #f1f5f9;
+  --color-zinc-900: #f8fafc;
+  --color-gray-950: #f8fafc;
+  --color-slate-50: #111a28;
+  --color-slate-100: #243142;
+  --color-slate-200: #334155;
+  --color-slate-300: #475569;
+  --color-slate-600: #8da3bc;
+  --color-slate-700: #a9b5c5;
+  --color-slate-900: #f1f5f9;
+}
+
+.app-theme {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}

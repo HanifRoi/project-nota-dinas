@@ -45,7 +45,7 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 | Halaman Draft | Selesai | Lanjutkan dan hapus draft |
 | Halaman Riwayat | Selesai | Arsip tetap, cetak ulang, ekspor Word/PDF, koreksi tertaut |
 | Jenis surat lain | Belum | Undangan, Keterangan, Tugas |
-| Dark mode | Belum | Tombol Light di sidebar baru berupa indikator |
+| Dark mode | Selesai | Toggle Light/Dark dengan preferensi tema tersimpan |
 
 ## Teknologi
 
@@ -57,8 +57,11 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 
 ## Menjalankan aplikasi
 
+Gunakan Node.js `20.19+` atau `22.12+` (disarankan Node.js 22 LTS). Siapkan file `.env` dari
+`.env.example`, lalu isi URL Supabase dan publishable key sebelum menjalankan aplikasi.
+
 ```bash
-npm install
+npm ci
 npm run dev      # jalankan development server
 npm run build    # build produksi ke dist/
 npm run preview  # pratinjau hasil build
@@ -160,4 +163,3 @@ nota-dinas/
 - **History**: daftar dokumen tercetak dengan pencarian dan filter.
 - **Supabase**: autentikasi, database dokumen, storage file, dan penomoran surat.
 - **Jenis surat lain**: Surat Undangan, Surat Keterangan, dan Surat Tugas.
-- **Dark mode** untuk tombol Light di sidebar.

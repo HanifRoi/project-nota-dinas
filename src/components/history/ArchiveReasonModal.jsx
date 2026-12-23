@@ -24,7 +24,7 @@ export function ArchiveReasonModal({ action, busy, onClose, onSubmit }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-950/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
       role="presentation"
       onClick={() => !busy && onClose()}
     >

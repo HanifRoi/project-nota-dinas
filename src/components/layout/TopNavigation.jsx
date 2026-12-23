@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import { LogOut, Moon, Sun } from 'lucide-react'
 import { ReferenceIcon } from '../common/ReferenceIcon.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
 
@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { to: '/history', label: 'Riwayat', icon: 'history' },
 ]
 
-export function TopNavigation() {
+export function TopNavigation({ isDark, onToggleTheme }) {
   const { user, signOut } = useAuth()
   const initials = (user?.email ?? 'AD')
     .split('@')[0]
@@ -43,7 +43,7 @@ export function TopNavigation() {
           />
           <span className="flex flex-col">
             <span className="text-lg leading-5 font-bold tracking-tight">
-              <span className="text-[#06213e]">Si</span>
+              <span className="text-slate-900">Si</span>
               <span className="text-[#f1be61]">Nadi.</span>
             </span>
             <span className="text-[8px] leading-3 text-zinc-700">
@@ -65,8 +65,8 @@ export function TopNavigation() {
                 [
                   'inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:px-4',
                   isActive
-                    ? 'bg-[#374957]/10 text-[#374957]'
-                    : 'text-[#808080] hover:bg-zinc-100 hover:text-[#374957]',
+                    ? 'bg-slate-700/10 text-slate-700'
+                    : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800',
                 ].join(' ')
               }
             >
@@ -81,13 +81,22 @@ export function TopNavigation() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <div
-            className="inline-flex items-center gap-2 text-zinc-500"
-            title="Mode gelap"
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDark}
+            aria-label={`Tema ${isDark ? 'gelap' : 'terang'}. Klik untuk mengganti tema.`}
+            title={`Beralih ke tema ${isDark ? 'terang' : 'gelap'}`}
+            onClick={onToggleTheme}
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100"
           >
-            <ReferenceIcon name="darkMode" />
-            <span className="hidden text-xs font-medium sm:inline">Light</span>
-          </div>
+            {isDark ? (
+              <Moon className="size-4" aria-hidden="true" />
+            ) : (
+              <Sun className="size-4" aria-hidden="true" />
+            )}
+            <span>{isDark ? 'Dark' : 'Light'}</span>
+          </button>
           <span className="hidden max-w-36 truncate text-xs text-zinc-600 lg:inline" title={user?.email}>
             {user?.email}
           </span>
