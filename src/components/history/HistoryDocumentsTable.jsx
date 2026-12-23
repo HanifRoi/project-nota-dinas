@@ -170,7 +170,7 @@ export function HistoryDocumentsTable({
                     <p className="mt-1 text-xs leading-5 text-zinc-500">
                       {query.trim()
                         ? 'Coba kata kunci lain atau hapus pencarian.'
-                        : 'Surat yang sudah dicetak atau diunduh akan muncul di sini.'}
+                        : 'Dokumen yang tersimpan di Riwayat akan muncul di sini.'}
                     </p>
                   </td>
                 </tr>

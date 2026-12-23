@@ -84,8 +84,9 @@ Data dokumen dan akun disimpan di Supabase. Form baru dimulai kosong; isian hany
 Alur simpan dari halaman Buat Nota Dinas:
 
 - **Simpan Draft** → menyimpan dokumen berstatus `Draft`.
-- **Unduh Word** → membuat file `.docx` lalu menandai dokumen sebagai `Tercetak`.
-- **Cetak / Simpan PDF** → menandai dokumen sebagai `Tercetak`, lalu membuka dialog cetak browser.
+- **Unduh Word** → membuat file `.docx` lalu menandai dokumen sebagai **Diarsipkan**.
+- **Cetak / Simpan PDF** → menyimpan dokumen ke Riwayat lalu membuka dialog cetak browser. Status
+  **Diarsipkan** tidak memastikan kertas sudah tercetak atau dokumen tercatat di SIKD/SRIKANDI.
 - Draft diperbarui berdasarkan ID; surat terbit tidak diubah. Cetak ulang memakai arsip yang sama.
 
 ## Struktur proyek

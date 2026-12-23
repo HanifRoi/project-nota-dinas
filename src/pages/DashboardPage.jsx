@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { FileText, Mail, Printer } from 'lucide-react'
+import { Archive, FileText, Mail } from 'lucide-react'
 import { DocumentDetailModal } from '../components/dashboard/DocumentDetailModal.jsx'
 import { RecentDocumentsTable } from '../components/dashboard/RecentDocumentsTable.jsx'
 import { StatCard } from '../components/dashboard/StatCard.jsx'
@@ -27,10 +27,10 @@ export function DashboardPage() {
 
       <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 xl:gap-12">
         <StatCard
-          icon={Printer}
+          icon={Archive}
           iconClassName="bg-green-700/10 text-green-700"
           value={`${stats.tercetak} Surat`}
-          label="Surat Yang Tercetak"
+          label="Surat Diarsipkan"
         />
         <StatCard
           icon={FileText}
