@@ -21,8 +21,9 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Membuka dokumen tersimpan lewat `/buat-surat?doc=<id>`.
 - Cetak ulang atau unduh ulang dapat dilakukan setelah surat tersimpan maupun dari Riwayat;
   surat berstatus Tercetak tidak diedit.
-- Nomor surat pada dokumen terbit harus unik per akun (tanpa membedakan kapital dan spasi tepi).
-  Cetak ulang dari Riwayat tetap memakai arsip dan nomor yang sama.
+- Nomor surat pada dokumen terbit harus unik per akun (tanpa membedakan kapital dan spasi tepi),
+  kecuali koreksi tertaut yang mempertahankan nomor surat asal. Cetak ulang dari Riwayat tetap
+  memakai arsip dan nomor yang sama.
 
 ### Riwayat
 - Menampilkan arsip dokumen terbit, dengan aksi detail, Word, PDF, dan koreksi tertaut.
