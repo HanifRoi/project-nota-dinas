@@ -4,13 +4,19 @@ import { DocumentDetailModal } from '../components/dashboard/DocumentDetailModal
 import { RecentDocumentsTable } from '../components/dashboard/RecentDocumentsTable.jsx'
 import { StatCard } from '../components/dashboard/StatCard.jsx'
 import { useDocuments } from '../hooks/useDocuments.js'
-import { deleteDocument, DOCUMENT_STATUS, getDocumentStats } from '../lib/documents.js'
+import {
+  deleteDocument,
+  DOCUMENT_STATUS,
+  getDocumentStats,
+  withArchiveStatus,
+} from '../lib/documents.js'
 
 export function DashboardPage() {
-  const { documents, loading, error: documentsError } = useDocuments()
+  const { documents, cancellations, loading, error: documentsError } = useDocuments()
   const [selectedDocument, setSelectedDocument] = useState(null)
   const [actionError, setActionError] = useState(null)
   const stats = getDocumentStats(documents)
+  const recentDocuments = withArchiveStatus(documents, cancellations)
 
   const closeDetail = useCallback(() => setSelectedDocument(null), [])
 
@@ -60,7 +66,10 @@ export function DashboardPage() {
       </div>
 
       <div className="mt-6 rounded-3xl bg-white p-6">
-        <h2 className="text-lg leading-7 font-semibold text-gray-950">Dokumen Terkini</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg leading-7 font-semibold text-gray-950">Dokumen Terkini</h2>
+          <span className="text-xs text-zinc-500">5 terbaru</span>
+        </div>
         {(documentsError || actionError) && (
           <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
             Gagal memproses dokumen: {actionError ?? documentsError}
@@ -71,7 +80,7 @@ export function DashboardPage() {
             <p className="py-8 text-center text-sm text-zinc-500">Memuat dokumen…</p>
           ) : documentsError ? null : (
             <RecentDocumentsTable
-              documents={documents}
+              documents={recentDocuments}
               onView={setSelectedDocument}
               onDelete={handleDelete}
             />

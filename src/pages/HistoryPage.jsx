@@ -7,7 +7,13 @@ import { HistoryDocumentsTable } from '../components/history/HistoryDocumentsTab
 import { DocumentPreview } from '../components/preview/DocumentPreview.jsx'
 import { normalizeFormData } from '../hooks/useNotaDinasForm.js'
 import { useDocuments } from '../hooks/useDocuments.js'
-import { cancelDocument, createDocumentId, DOCUMENT_STATUS, saveDocument } from '../lib/documents.js'
+import {
+  cancelDocument,
+  createDocumentId,
+  DOCUMENT_STATUS,
+  saveDocument,
+  withArchiveStatus,
+} from '../lib/documents.js'
 import { downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -66,58 +72,13 @@ export function HistoryPage() {
 
   const closeDetail = useCallback(() => setSelectedDocument(null), [])
 
-  const printedDocuments = useMemo(() => {
-    const cancellationByDocumentId = new Map(
-      cancellations.map((cancellation) => [cancellation.documentId, cancellation]),
-    )
-    const correctedDocumentIds = new Set(
-      documents
-        .filter(
-          (document) =>
-            document.status === DOCUMENT_STATUS.TERCETAK && document.correctionOfId,
-        )
-        .map((document) => document.correctionOfId),
-    )
-    const draftCorrectionIds = new Set(
-      documents
-        .filter(
-          (document) =>
-            document.status === DOCUMENT_STATUS.DRAFT && document.correctionOfId,
-        )
-        .map((document) => document.correctionOfId),
-    )
-
-    return documents
-      .filter((document) => document.status === DOCUMENT_STATUS.TERCETAK)
-      .map((document) => {
-        const cancellation = cancellationByDocumentId.get(document.id)
-        const archiveStatus = cancellation
-          ? 'Dibatalkan'
-          : correctedDocumentIds.has(document.id)
-            ? 'Dikoreksi'
-            : draftCorrectionIds.has(document.id)
-              ? 'Koreksi diproses'
-              : DOCUMENT_STATUS.TERCETAK
-        const originalDocument = documents.find(
-          (item) => item.id === document.correctionOfId,
-        )
-        const correctionDocument = documents.find(
-          (item) =>
-            item.correctionOfId === document.id &&
-            item.status === DOCUMENT_STATUS.TERCETAK,
-        )
-
-        return {
-          ...document,
-          archiveStatus,
-          cancellation,
-          correctionOfNumber: originalDocument?.nomor ?? null,
-          correctedByNumber: correctionDocument?.nomor ?? null,
-          replacementCorrectionReason: correctionDocument?.correctionReason ?? null,
-          hasPendingCorrection: draftCorrectionIds.has(document.id),
-        }
-      })
-  }, [documents, cancellations])
+  const archiveDocuments = useMemo(
+    () => withArchiveStatus(documents, cancellations),
+    [documents, cancellations],
+  )
+  const printedDocuments = archiveDocuments.filter(
+    (document) => document.status === DOCUMENT_STATUS.TERCETAK,
+  )
 
   const handleDownloadWord = async (document) => {
     if (!document.data || typeof document.data !== 'object') {

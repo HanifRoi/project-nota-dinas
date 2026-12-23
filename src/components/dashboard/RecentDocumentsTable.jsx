@@ -1,43 +1,15 @@
-import { useMemo, useState } from 'react'
-import { ChevronDown, Eye, Trash2 } from 'lucide-react'
+import { Eye, Trash2 } from 'lucide-react'
 import { DOCUMENT_STATUS, formatTanggal } from '../../lib/documents.js'
-import { Pagination } from './Pagination.jsx'
 import { StatusBadge } from './StatusBadge.jsx'
 
-const PAGE_SIZE = 5
-
-const COLUMNS = [
-  { key: 'nomor', label: 'Nomor Surat' },
-  { key: 'tujuan', label: 'Tujuan' },
-  { key: 'tanggal', label: 'Tanggal' },
-  { key: 'status', label: 'Status Surat' },
-]
-
 export function RecentDocumentsTable({ documents, onView, onDelete }) {
-  const [sort, setSort] = useState({ key: 'tanggal', direction: 'desc' })
-  const [page, setPage] = useState(1)
-
-  const sortedDocuments = useMemo(() => {
-    const factor = sort.direction === 'asc' ? 1 : -1
-    return [...documents].sort((a, b) => {
-      const left = String(a[sort.key] ?? '')
-      const right = String(b[sort.key] ?? '')
-      return left.localeCompare(right, 'id') * factor
-    })
-  }, [documents, sort])
-
-  const totalPages = Math.max(1, Math.ceil(sortedDocuments.length / PAGE_SIZE))
-  const safePage = Math.min(page, totalPages)
-  const pageDocuments = sortedDocuments.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-
-  const handleSort = (key) => {
-    setPage(1)
-    setSort((current) =>
-      current.key === key
-        ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' }
-        : { key, direction: 'asc' },
+  const recentDocuments = [...documents]
+    .sort(
+      (left, right) =>
+        Date.parse(right.createdAt ?? right.updatedAt ?? '') -
+        Date.parse(left.createdAt ?? left.updatedAt ?? ''),
     )
-  }
+    .slice(0, 5)
 
   return (
     <div>
@@ -52,42 +24,32 @@ export function RecentDocumentsTable({ documents, onView, onDelete }) {
           </colgroup>
           <thead>
             <tr className="border-b border-zinc-200">
-              {COLUMNS.map((column) => {
-                const isActive = sort.key === column.key
-                return (
-                  <th key={column.key} scope="col" className="px-2 py-3">
-                    <button
-                      type="button"
-                      onClick={() => handleSort(column.key)}
-                      className="inline-flex items-center gap-1 text-xs leading-4 font-semibold text-gray-950 transition-colors hover:text-slate-700"
-                    >
-                      {column.label}
-                      <ChevronDown
-                        className={[
-                          'size-3 transition-transform',
-                          isActive ? 'opacity-100' : 'opacity-40',
-                          isActive && sort.direction === 'asc' ? 'rotate-180' : '',
-                        ].join(' ')}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </th>
-                )
-              })}
+              <th scope="col" className="px-2 py-3 text-xs leading-4 font-semibold text-gray-950">
+                Nomor Surat
+              </th>
+              <th scope="col" className="px-2 py-3 text-xs leading-4 font-semibold text-gray-950">
+                Tujuan
+              </th>
+              <th scope="col" className="px-2 py-3 text-xs leading-4 font-semibold text-gray-950">
+                Tanggal
+              </th>
+              <th scope="col" className="px-2 py-3 text-xs leading-4 font-semibold text-gray-950">
+                Status Surat
+              </th>
               <th scope="col" className="px-2 py-3 text-xs leading-4 font-semibold text-gray-950">
                 Aksi
               </th>
             </tr>
           </thead>
           <tbody>
-            {pageDocuments.length === 0 ? (
+            {recentDocuments.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-2 py-10 text-center text-xs text-zinc-500">
                   Belum ada dokumen.
                 </td>
               </tr>
             ) : (
-              pageDocuments.map((doc) => (
+              recentDocuments.map((doc) => (
                 <tr key={doc.id} className="transition-colors hover:bg-neutral-50">
                   <td className="px-2 py-3 align-middle text-xs leading-4 break-words text-gray-950">
                     {doc.nomor}
@@ -99,7 +61,7 @@ export function RecentDocumentsTable({ documents, onView, onDelete }) {
                     {formatTanggal(doc.tanggal)}
                   </td>
                   <td className="px-2 py-3 align-middle">
-                    <StatusBadge status={doc.status} />
+                    <StatusBadge status={doc.archiveStatus ?? doc.status} />
                   </td>
                   <td className="px-2 py-3 align-middle">
                     <div className="flex items-center gap-1">
@@ -131,10 +93,6 @@ export function RecentDocumentsTable({ documents, onView, onDelete }) {
           </tbody>
         </table>
       </div>
-
-      {documents.length > 0 && (
-        <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
-      )}
     </div>
   )
 }

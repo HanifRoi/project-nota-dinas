@@ -8,6 +8,50 @@ export const DOCUMENT_STATUS = {
   ERROR: 'Error',
 }
 
+export function withArchiveStatus(documents, cancellations) {
+  const cancellationByDocumentId = new Map(
+    cancellations.map((cancellation) => [cancellation.documentId, cancellation]),
+  )
+  const issuedCorrections = new Map()
+  const pendingCorrectionIds = new Set()
+  const documentsById = new Map(documents.map((document) => [document.id, document]))
+
+  documents.forEach((document) => {
+    if (!document.correctionOfId) return
+    if (document.status === DOCUMENT_STATUS.TERCETAK) {
+      issuedCorrections.set(document.correctionOfId, document)
+    } else if (document.status === DOCUMENT_STATUS.DRAFT) {
+      pendingCorrectionIds.add(document.correctionOfId)
+    }
+  })
+
+  return documents.map((document) => {
+    const cancellation = cancellationByDocumentId.get(document.id) ?? null
+    const correction = issuedCorrections.get(document.id)
+    const originalDocument = documentsById.get(document.correctionOfId)
+    const archiveStatus =
+      document.status !== DOCUMENT_STATUS.TERCETAK
+        ? document.status
+        : cancellation
+          ? 'Dibatalkan'
+          : correction
+            ? 'Dikoreksi'
+            : pendingCorrectionIds.has(document.id)
+              ? 'Koreksi diproses'
+              : DOCUMENT_STATUS.TERCETAK
+
+    return {
+      ...document,
+      archiveStatus,
+      cancellation,
+      correctionOfNumber: originalDocument?.nomor ?? null,
+      correctedByNumber: correction?.nomor ?? null,
+      replacementCorrectionReason: correction?.correctionReason ?? null,
+      hasPendingCorrection: pendingCorrectionIds.has(document.id),
+    }
+  })
+}
+
 function requireSupabase() {
   if (!supabase) throw new Error('Konfigurasi Supabase belum tersedia.')
   return supabase
