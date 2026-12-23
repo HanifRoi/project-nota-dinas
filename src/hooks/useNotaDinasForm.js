@@ -233,6 +233,8 @@ export function useNotaDinasForm(docId, document) {
         description: 'Lengkapi bagian berikut sebelum mencetak atau menyimpan PDF:',
         details: missing,
         confirmLabel: 'Saya mengerti',
+        continueLabel: 'Tetap Cetak',
+        onContinue: () => { void confirmPrint() },
       })
       return
     }

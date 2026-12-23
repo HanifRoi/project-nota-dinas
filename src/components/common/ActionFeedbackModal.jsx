@@ -45,6 +45,11 @@ export function ActionFeedbackModal({
     feedback.onConfirm?.()
   }
 
+  const handleContinue = () => {
+    onClose()
+    feedback.onContinue?.()
+  }
+
   return (
     <div
       className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-gray-950/45 p-4 backdrop-blur-[2px]"
@@ -99,6 +104,15 @@ export function ActionFeedbackModal({
               className="w-full rounded-full bg-blue-50 px-5 py-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100"
             >
               {feedback.cancelLabel}
+            </button>
+          )}
+          {feedback.continueLabel && (
+            <button
+              type="button"
+              onClick={handleContinue}
+              className="w-full rounded-full border border-amber-300 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+            >
+              {feedback.continueLabel}
             </button>
           )}
         </div>
