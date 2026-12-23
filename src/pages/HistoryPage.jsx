@@ -27,7 +27,7 @@ function HistoryPrintPreview({ document, onClose }) {
   }
 
   return (
-    <div className="history-print-only fixed inset-0 z-[60] overflow-y-auto bg-gray-950/45 p-4 backdrop-blur-[2px]">
+    <div className="history-print-only fixed inset-0 z-[60] overflow-y-auto bg-black/45 p-4 backdrop-blur-[2px]">
       <section className="history-print-card mx-auto max-w-[900px] rounded-3xl bg-white p-5 shadow-2xl">
         <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-zinc-600">
