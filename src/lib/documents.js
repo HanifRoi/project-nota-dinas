@@ -138,6 +138,20 @@ function toDatabaseDocument(document) {
   }
 }
 
+function throwDocumentWriteError(error, document) {
+  if (
+    error.code === '23505' &&
+    `${error.message ?? ''} ${error.details ?? ''}`.includes(
+      'documents_user_issued_number_unique_idx',
+    )
+  ) {
+    throw new Error(
+      `Nomor surat "${document.nomor}" sudah dipakai pada arsip akun ini. Gunakan nomor lain. Untuk mencetak salinan surat yang sama, cetak ulang dari Riwayat.`,
+    )
+  }
+  throw error
+}
+
 export async function createDocument(document) {
   const client = requireSupabase()
   const { data, error } = await client
@@ -146,7 +160,7 @@ export async function createDocument(document) {
     .select('id, nomor, jenis, tujuan, tanggal, status, data, correction_of_id, correction_reason, created_at, updated_at')
     .single()
 
-  if (error) throw error
+  if (error) throwDocumentWriteError(error, document)
   notifyChange()
   return fromDatabase(data)
 }
@@ -161,7 +175,7 @@ export async function updateDocument(document) {
     .select('id, nomor, jenis, tujuan, tanggal, status, data, correction_of_id, correction_reason, created_at, updated_at')
     .single()
 
-  if (error) throw error
+  if (error) throwDocumentWriteError(error, document)
   notifyChange()
   return fromDatabase(data)
 }

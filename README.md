@@ -20,6 +20,8 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Draft tersimpan setelah pengguna memilih **Simpan Draft**.
 - Membuka dokumen tersimpan lewat `/buat-surat?doc=<id>`.
 - Cetak ulang atau unduh ulang dilakukan dari aksi dokumen di Riwayat; surat terbit tidak diedit.
+- Nomor surat pada dokumen terbit harus unik per akun (tanpa membedakan kapital dan spasi tepi).
+  Cetak ulang dari Riwayat tetap memakai arsip dan nomor yang sama.
 
 ### Riwayat
 - Menampilkan arsip dokumen terbit, dengan aksi detail, Word, PDF, dan koreksi tertaut.
