@@ -52,7 +52,7 @@ function CreateNotaDinasForm({ docId, document }) {
             type="button"
             onClick={handleReset}
             disabled={form.busy || form.issued}
-            className={`${actionButtonClass} border border-red-300 bg-white text-red-700 hover:bg-red-50`}
+            className={`${actionButtonClass} app-reset-button border border-red-300 bg-red-50 text-red-800 hover:bg-red-100`}
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             Reset Form
@@ -70,7 +70,7 @@ function CreateNotaDinasForm({ docId, document }) {
             type="button"
             onClick={form.handleDownload}
             disabled={form.busy}
-            className={`${highlightedActionButtonClass} bg-[#06213e] hover:bg-[#0b3158]`}
+            className={`${highlightedActionButtonClass} app-download-button bg-[#06213e] hover:bg-[#0b3158]`}
           >
             <ReferenceIcon className="size-4" name="download" />
             {form.busy ? 'Menyiapkan…' : 'Unduh Word (.docx)'}
@@ -307,10 +307,10 @@ function CreateNotaDinasForm({ docId, document }) {
                 </h2>
                 <span className="text-[11px] text-zinc-500">3 halaman A4</span>
               </div>
-              <p className="text-[11px] leading-4 text-zinc-500">
+              {/* <p className="text-[11px] leading-4 text-zinc-500">
                 Simpan PDF: pilih <em>Save as PDF</em> → Margin <em>None</em> → matikan{' '}
                 <em>Headers and footers</em>.
-              </p>
+              </p> */}
             </div>
             <div className="preview-stage rounded-2xl bg-neutral-100 p-3">
               <DocumentPreview data={data} />

@@ -31,7 +31,7 @@
 
 .app-theme[data-theme='dark'] {
   color-scheme: dark;
-  --color-white: #17212f;
+  --color-white: #fff;
   --color-neutral-50: #0b1220;
   --color-neutral-100: #131d2b;
   --color-zinc-50: #111a28;
@@ -52,6 +52,29 @@
   --color-slate-600: #8da3bc;
   --color-slate-700: #a9b5c5;
   --color-slate-900: #f1f5f9;
+}
+
+.app-theme[data-theme='dark'] .bg-white {
+  background-color: #17212f;
+}
+
+.app-theme[data-theme='dark'] .app-reset-button {
+  border-color: #f87171;
+  background-color: #7f1d1d;
+  color: #fff1f2;
+}
+
+.app-theme[data-theme='dark'] .app-reset-button:hover {
+  border-color: #fca5a5;
+  background-color: #991b1b;
+}
+
+.app-theme[data-theme='dark'] .app-download-button {
+  background-color: #1d4ed8;
+}
+
+.app-theme[data-theme='dark'] .app-download-button:hover {
+  background-color: #2563eb;
 }
 
 .app-theme {
