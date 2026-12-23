@@ -87,12 +87,13 @@ Data dokumen dan akun disimpan di Supabase. Form baru dimulai kosong; isian hany
 Alur simpan dari halaman Buat Nota Dinas:
 
 - **Simpan Draft** → menyimpan dokumen berstatus `Draft`.
-- **Unduh Word** → membuat file `.docx`; dapat digunakan sebagai draf meski isian belum lengkap.
+- **Unduh Word** → membuat file `.docx` dan menyimpan surat ke Riwayat dengan status
+  **Tercetak**, termasuk jika isian belum lengkap. Gunakan aksi koreksi dari Riwayat untuk
+  melengkapi atau memperbaiki surat.
 - **Cetak / Simpan PDF** → menyimpan dokumen ke Riwayat lalu membuka dialog cetak browser.
   Dokumen berstatus **Tercetak** tetap bisa dicetak atau diunduh ulang tanpa mengubah arsip.
   Jika isian belum lengkap, PDF tetap dapat dicetak dan surat tetap masuk Riwayat sebagai
   **Tercetak**; gunakan aksi koreksi dari Riwayat untuk melengkapi atau memperbaiki isinya.
-  Word yang belum lengkap tetap menjadi unduhan sementara dan tidak masuk Riwayat.
 - Draft diperbarui berdasarkan ID; surat terbit tidak diubah. Cetak ulang memakai arsip yang sama.
 
 ## Struktur proyek
