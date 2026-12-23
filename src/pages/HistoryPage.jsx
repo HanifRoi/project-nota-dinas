@@ -142,10 +142,10 @@ export function HistoryPage() {
 
     try {
       const correctionData = normalizeFormData(document.data)
-      correctionData.nomor = ''
+      correctionData.nomor = document.nomor || correctionData.nomor
       const saved = await createDocument({
         id: createDocumentId(),
-        nomor: '',
+        nomor: correctionData.nomor,
         jenis: document.jenis || 'Nota Dinas',
         tujuan: document.tujuan || '',
         tanggal: document.tanggal,

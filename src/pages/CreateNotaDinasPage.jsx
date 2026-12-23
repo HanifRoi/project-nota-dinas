@@ -111,9 +111,9 @@ function CreateNotaDinasForm({ docId, document }) {
             Alasan: {document.correctionReason}
           </p>
           <p className="mt-1 text-xs leading-5">
-            Surat asli tetap tersimpan dan tidak diubah. Koreksi merupakan surat baru, jadi isi nomor
-            surat baru sesuai penomoran resmi dan jelaskan rujukannya. Setelah diterbitkan, status
-            surat asli akan diperbarui di Riwayat.
+            Nomor surat dari arsip dipertahankan sebagai nilai awal. Karena nomor surat harus unik,
+            ganti dengan nomor baru sesuai penomoran resmi sebelum diterbitkan. Surat asli tetap
+            tersimpan dan tidak diubah.
           </p>
         </aside>
       )}
