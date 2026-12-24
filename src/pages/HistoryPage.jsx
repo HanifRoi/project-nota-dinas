@@ -173,16 +173,6 @@ export function HistoryPage() {
   }
 
   const handleDeleteDocument = async (document) => {
-    if (!document.canDelete) {
-      setFeedback({
-        type: 'warning',
-        title: 'Surat tidak dapat dihapus',
-        description: 'Surat yang memiliki relasi koreksi atau pembatalan harus tetap tersimpan di Riwayat.',
-        confirmLabel: 'Tutup',
-      })
-      return
-    }
-
     const confirmed = window.confirm(
       `Hapus permanen surat ${document.nomor || 'tanpa nomor'}? Data arsip ini tidak dapat dipulihkan.`,
     )

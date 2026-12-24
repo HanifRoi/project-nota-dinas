@@ -1,26 +1,8 @@
 drop policy if exists "Users can delete own drafts" on public.documents;
-create policy "Users can delete own drafts and unlinked issued documents"
+drop policy if exists "Users can delete own drafts and unlinked issued documents" on public.documents;
+create policy "Users can delete own documents"
   on public.documents for delete to authenticated
-  using (
-    (select auth.uid()) = user_id
-    and (
-      status = 'Draft'
-      or (
-        status = 'Tercetak'
-        and correction_of_id is null
-        and not exists (
-          select 1
-          from public.documents correction
-          where correction.correction_of_id = documents.id
-        )
-        and not exists (
-          select 1
-          from public.document_cancellations cancellation
-          where cancellation.document_id = documents.id
-        )
-      )
-    )
-  );
+  using ((select auth.uid()) = user_id);
 
 create or replace function public.guard_document_archive()
 returns trigger
@@ -28,31 +10,12 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if tg_op = 'INSERT' and new.status <> 'Draft' then
-    raise exception 'New documents must be saved as drafts before issuance.';
+  if tg_op = 'DELETE' then
+    return old;
   end if;
 
-  if tg_op = 'DELETE' then
-    if old.status = 'Draft' then
-      return old;
-    end if;
-
-    if old.status <> 'Tercetak'
-      or old.correction_of_id is not null
-      or exists (
-        select 1
-        from public.documents correction
-        where correction.correction_of_id = old.id
-      )
-      or exists (
-        select 1
-        from public.document_cancellations cancellation
-        where cancellation.document_id = old.id
-      )
-    then
-      raise exception 'Only unlinked issued documents can be deleted.';
-    end if;
-    return old;
+  if tg_op = 'INSERT' and new.status <> 'Draft' then
+    raise exception 'New documents must be saved as drafts before issuance.';
   end if;
 
   if tg_op = 'UPDATE' and old.status <> 'Draft' then

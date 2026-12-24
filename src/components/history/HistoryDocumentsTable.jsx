@@ -258,13 +258,9 @@ export function HistoryDocumentsTable({
                         <button
                           type="button"
                           onClick={() => onDelete(document)}
-                          disabled={busyDocumentId === document.id || !document.canDelete}
+                          disabled={busyDocumentId === document.id}
                           aria-label={`Hapus surat ${document.nomor}`}
-                          title={
-                            document.canDelete
-                              ? 'Hapus permanen'
-                              : 'Tidak dapat dihapus karena memiliki relasi koreksi atau pembatalan'
-                          }
+                          title="Hapus permanen"
                           className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
