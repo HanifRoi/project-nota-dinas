@@ -12,6 +12,7 @@ import {
   createDocumentId,
   createDocument,
   DOCUMENT_STATUS,
+  deleteDocument,
   withArchiveStatus,
 } from '../lib/documents.js'
 import { downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
@@ -171,6 +172,44 @@ export function HistoryPage() {
     }
   }
 
+  const handleDeleteDocument = async (document) => {
+    if (!document.canDelete) {
+      setFeedback({
+        type: 'warning',
+        title: 'Surat tidak dapat dihapus',
+        description: 'Surat yang memiliki relasi koreksi atau pembatalan harus tetap tersimpan di Riwayat.',
+        confirmLabel: 'Tutup',
+      })
+      return
+    }
+
+    const confirmed = window.confirm(
+      `Hapus permanen surat ${document.nomor || 'tanpa nomor'}? Data arsip ini tidak dapat dipulihkan.`,
+    )
+    if (!confirmed) return
+
+    setBusyDocumentId(document.id)
+    setFeedback(null)
+    try {
+      await deleteDocument(document.id)
+      setFeedback({
+        type: 'success',
+        title: 'Surat berhasil dihapus',
+        description: 'Data arsip telah dihapus permanen dari Riwayat.',
+        confirmLabel: 'Tutup',
+      })
+    } catch (deleteError) {
+      setFeedback({
+        type: 'error',
+        title: 'Surat gagal dihapus',
+        description: getErrorMessage(deleteError),
+        confirmLabel: 'Tutup',
+      })
+    } finally {
+      setBusyDocumentId(null)
+    }
+  }
+
   const closeFeedback = useCallback(() => setFeedback(null), [])
   const closePrintPreview = useCallback(() => setPrintDocument(null), [])
 
@@ -180,8 +219,8 @@ export function HistoryPage() {
         <header className="max-w-xl">
           <h1 className="text-3xl leading-9 font-semibold text-gray-950">Riwayat Nota Dinas</h1>
           <p className="mt-3 text-sm leading-6 text-zinc-700 sm:text-base">
-            Surat terbit disimpan sebagai arsip tetap. Cetak ulang tersedia di aksi surat ini; buat
-            koreksi hanya jika isi surat perlu diubah. Penandaan pembatalan belum tersedia di SiNadi.
+            Surat terbit dengan relasi koreksi atau pembatalan tetap tersimpan sebagai arsip. Surat
+            tanpa relasi tersebut bisa dihapus permanen. Cetak ulang tersedia di aksi surat ini.
           </p>
         </header>
 
@@ -202,6 +241,7 @@ export function HistoryPage() {
               onDownloadWord={handleDownloadWord}
               onPrintPdf={handlePrintPdf}
               onCorrect={(document) => setArchiveAction({ type: 'correction', document })}
+              onDelete={handleDeleteDocument}
               busyDocumentId={busyDocumentId}
             />
           )}

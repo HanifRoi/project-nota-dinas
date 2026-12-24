@@ -48,6 +48,12 @@ export function withArchiveStatus(documents, cancellations) {
       correctedByNumber: correction?.nomor ?? null,
       replacementCorrectionReason: correction?.correctionReason ?? null,
       hasPendingCorrection: pendingCorrectionIds.has(document.id),
+      canDelete:
+        document.status === DOCUMENT_STATUS.TERCETAK &&
+        !document.correctionOfId &&
+        !correction &&
+        !pendingCorrectionIds.has(document.id) &&
+        !cancellation,
     }
   })
 }

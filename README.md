@@ -26,7 +26,8 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
   tetap harus unik terhadap surat lain. Cetak ulang dari Riwayat tetap memakai arsip dan nomor yang sama.
 
 ### Riwayat
-- Menampilkan arsip dokumen terbit, dengan aksi detail, Word, PDF, dan koreksi tertaut.
+- Menampilkan arsip dokumen terbit, dengan aksi detail, Word, PDF, koreksi tertaut, dan hapus
+  permanen untuk surat yang belum memiliki relasi koreksi atau pembatalan.
 - Penandaan pembatalan belum tersedia di SiNadi karena proses resminya berada di luar aplikasi.
 
 ### Dokumen Word & PDF
@@ -98,6 +99,7 @@ sesuai urutan. Pastikan setiap query berhasil sebelum menjalankan file berikutny
 3. `supabase/migrations/202612230002_unique_issued_document_numbers.sql`
 4. `supabase/migrations/202612230003_allow_same_number_for_corrections.sql`
 5. `supabase/migrations/202612230004_allow_editing_correction_number.sql`
+6. `supabase/migrations/202612240001_allow_deleting_unlinked_issued_documents.sql`
 
 Alur simpan dari halaman Buat Nota Dinas:
 
