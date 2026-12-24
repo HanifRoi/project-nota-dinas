@@ -183,7 +183,7 @@ export async function updateDocument(document) {
 
 export async function deleteDocument(id) {
   const client = requireSupabase()
-  const { error } = await client.from('documents').delete().eq('id', id)
+  const { error } = await client.rpc('delete_document_with_relations', { document_id: id })
   if (error) throw error
   notifyChange()
 }

@@ -50,3 +50,38 @@ $$;
 
 revoke all on function public.guard_document_archive()
   from public, anon, authenticated, service_role;
+
+create or replace function public.delete_document_with_relations(document_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1
+    from public.documents d
+    where d.id = document_id
+      and d.user_id = auth.uid()
+  ) then
+    raise exception 'Document not found or access denied.';
+  end if;
+
+  delete from public.document_cancellations
+  where document_id = delete_document_with_relations.document_id
+    and user_id = auth.uid();
+
+  delete from public.documents
+  where correction_of_id = delete_document_with_relations.document_id
+    and user_id = auth.uid();
+
+  delete from public.documents
+  where id = delete_document_with_relations.document_id
+    and user_id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_document_with_relations(uuid)
+  from public, anon, authenticated;
+  grant execute on function public.delete_document_with_relations(uuid)
+  to authenticated;
