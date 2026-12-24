@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Download, Eye, FilePenLine, Printer, Search, Trash2 } from 'lucide-react'
+import { ChevronDown, Download, Eye, FilePenLine, Printer, Search } from 'lucide-react'
 import { Pagination } from '../dashboard/Pagination.jsx'
 import { StatusBadge } from '../dashboard/StatusBadge.jsx'
 import { formatTanggal } from '../../lib/documents.js'
@@ -36,7 +36,6 @@ export function HistoryDocumentsTable({
   onDownloadWord,
   onPrintPdf,
   onCorrect,
-  onDelete,
   busyDocumentId,
 }) {
   const [query, setQuery] = useState('')
@@ -255,17 +254,6 @@ export function HistoryDocumentsTable({
                             </button>
                           </>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => onDelete(document)}
-                          disabled={busyDocumentId === document.id}
-                          aria-label={`Hapus surat ${document.nomor}`}
-                          title="Hapus permanen"
-                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-45"
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                          <span className="text-[11px] font-medium">Hapus</span>
-                        </button>
                       </div>
                     </td>
                   </tr>

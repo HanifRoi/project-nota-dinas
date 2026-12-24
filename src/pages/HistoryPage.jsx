@@ -12,7 +12,6 @@ import {
   createDocumentId,
   createDocument,
   DOCUMENT_STATUS,
-  deleteDocument,
   withArchiveStatus,
 } from '../lib/documents.js'
 import { downloadBytes, generateDocx, suggestFilename } from '../lib/merge.js'
@@ -172,34 +171,6 @@ export function HistoryPage() {
     }
   }
 
-  const handleDeleteDocument = async (document) => {
-    const confirmed = window.confirm(
-      `Hapus permanen surat ${document.nomor || 'tanpa nomor'}? Data arsip ini tidak dapat dipulihkan.`,
-    )
-    if (!confirmed) return
-
-    setBusyDocumentId(document.id)
-    setFeedback(null)
-    try {
-      await deleteDocument(document.id)
-      setFeedback({
-        type: 'success',
-        title: 'Surat berhasil dihapus',
-        description: 'Data arsip telah dihapus permanen dari Riwayat.',
-        confirmLabel: 'Tutup',
-      })
-    } catch (deleteError) {
-      setFeedback({
-        type: 'error',
-        title: 'Surat gagal dihapus',
-        description: getErrorMessage(deleteError),
-        confirmLabel: 'Tutup',
-      })
-    } finally {
-      setBusyDocumentId(null)
-    }
-  }
-
   const closeFeedback = useCallback(() => setFeedback(null), [])
   const closePrintPreview = useCallback(() => setPrintDocument(null), [])
 
@@ -231,7 +202,6 @@ export function HistoryPage() {
               onDownloadWord={handleDownloadWord}
               onPrintPdf={handlePrintPdf}
               onCorrect={(document) => setArchiveAction({ type: 'correction', document })}
-              onDelete={handleDeleteDocument}
               busyDocumentId={busyDocumentId}
             />
           )}
