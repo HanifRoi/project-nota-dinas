@@ -147,7 +147,7 @@ function throwDocumentWriteError(error, document) {
     )
   ) {
     throw new Error(
-      `Nomor surat "${document.nomor}" sudah dipakai pada arsip akun ini. Gunakan nomor lain. Untuk mencetak salinan surat yang sama, cetak ulang dari Riwayat.`,
+      `Nomor surat "${document.nomor}" sudah dipakai oleh surat independen lain pada akun ini. Gunakan nomor lain atau gunakan nomor surat asal untuk koreksi.`,
     )
   }
   throw error
