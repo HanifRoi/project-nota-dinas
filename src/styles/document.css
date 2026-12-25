@@ -38,26 +38,20 @@
   font-weight: 700;
   line-height: 18.63pt;
 }
-.doc-pages .page .lh > div.lh-address {
-  margin-top: 0;
-  font-size: 10pt;
-  font-weight: 400;
-  line-height: 12pt;
-}
-.doc-pages .page .rule-thick {
-  height: 0;
-  margin: 4pt 1.46cm 0 1.5cm;
-  border-top: 2pt solid #000;
-}
 .doc-pages .page .doc-title {
-  margin: 10pt 1.46cm 0 1.5cm;
+  margin: 3.4pt 1.46cm 0 1.5cm;
   text-align: center;
   font-weight: 700;
   line-height: 18.63pt;
 }
+.doc-pages .page .doc-nomor {
+  margin: 3.4pt 1.46cm 0 1.5cm;
+  text-align: center;
+  line-height: 18.63pt;
+}
 
 .doc-pages .page .hdrblock {
-  margin: 2pt 1.46cm 0 1.5cm;
+  margin: 22pt 1.46cm 0 1.5cm;
 }
 .doc-pages .page .hrow {
   display: grid;
@@ -67,29 +61,16 @@
 .doc-pages .page .hval {
   white-space: pre-line;
 }
-.doc-pages .page .hval-bold {
-  font-weight: 700;
-}
-.doc-pages .page .nomor-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12pt;
-}
-.doc-pages .page .nomor-date {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
 .doc-pages .page .yth-item {
   padding-left: 0.6cm;
   text-indent: -0.6cm;
   white-space: pre-line;
 }
 
-.doc-pages .page .rule-thin {
+.doc-pages .page .rule-thick {
   height: 0;
-  margin: 4pt 1.46cm 10pt 1.5cm;
-  border-top: 0.75pt solid #7f7f7f;
+  margin: 0 1.46cm 0 1.5cm;
+  border-top: 1.5pt solid #000;
 }
 
 .doc-pages .page .body {
@@ -100,10 +81,11 @@
   white-space: pre-line;
 }
 .doc-pages .page .body.after {
+  margin-top: 18.6pt;
   margin-bottom: 12pt;
 }
 .doc-pages .page .body.closing {
-  margin-top: 36pt;
+  margin-top: 12pt;
 }
 
 .doc-pages .page .evs {
@@ -121,14 +103,31 @@
   display: grid;
   grid-template-columns: 9.9cm 8.56cm;
   align-items: center;
-  margin-top: 60pt;
+}
+.doc-pages .page .sig-page1 {
+  margin-top: 38pt;
+}
+.doc-pages .page .sig-lampiran {
+  margin-top: 44pt;
 }
 .doc-pages .page .sig-left {
-  padding-left: 3.37cm;
   line-height: 13.8pt;
+  font-size: 11pt;
+}
+.doc-pages .page .sig-page1 .sig-left {
+  padding-left: 4.97cm;
+}
+.doc-pages .page .sig-lampiran .sig-left {
+  padding-left: 4.86cm;
 }
 .doc-pages .page .sig-right {
-  text-align: center;
+  text-align: left;
+}
+.doc-pages .page .sig-page1 .sig-right {
+  padding-left: 1.4cm;
+}
+.doc-pages .page .sig-lampiran .sig-right {
+  padding-left: 1.685cm;
 }
 .doc-pages .page .sig-jabatan {
   line-height: 20.7pt;
@@ -138,18 +137,20 @@
   display: block;
   width: 5.74cm;
   height: auto;
-  margin: 0 auto;
 }
 .doc-pages .page .sig-nama {
   line-height: 20.7pt;
 }
+.doc-pages .page .sig-lampiran .sig-nama {
+  margin-top: 5pt;
+}
 
 /* --- Header Lampiran --- */
 .doc-pages .page .lh2 {
-  margin-right: 0.21cm;
-  margin-left: 10.83cm;
-  font-size: 10pt;
-  line-height: 11.5pt;
+  margin-right: 0.935cm;
+  margin-left: 11.505cm;
+  font-size: 9pt;
+  line-height: 10.3pt;
 }
 .doc-pages .page .sp15 {
   height: 20.7pt;
@@ -160,19 +161,18 @@
 
 /* --- Halaman 2 : Lampiran I --- */
 .doc-pages .page .ltitle {
-  margin-left: 0.27cm;
+  margin-left: 0.5cm;
   text-align: center;
   font-weight: 700;
   line-height: 20.7pt;
 }
 .doc-pages .page .lintro {
-  margin: 0 0 12pt 0;
-  margin-left: 0.27cm;
+  margin: 0 0 19pt 0.5cm;
   text-align: left;
-  text-indent: 0.23cm;
   line-height: 20.7pt;
 }
 .doc-pages .page .aitem {
+  margin-right: 1.34cm;
   margin-left: 0.635cm;
   padding-left: 0.635cm;
   text-indent: -0.635cm;

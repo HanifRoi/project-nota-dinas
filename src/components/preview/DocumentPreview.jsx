@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { PETUGAS_LABELS } from '../../lib/defaults.js'
-import { acaraHariTanggal, cleanAcara, cleanList, splitPakaian } from '../../lib/merge.js'
+import { acaraHariTanggal, cleanAcara, cleanList, cleanPetugas, splitPakaian } from '../../lib/merge.js'
 
 const LOGO_SRC = `${import.meta.env.BASE_URL}assets/kemenimipas.jpeg`
 
@@ -41,10 +40,12 @@ export function DocumentPreview({ data }) {
 
   const yth = cleanList(data.yth)
   const acara = cleanAcara(data.acara)
+  const petugas = cleanPetugas(data.petugas)
   const pakaian = splitPakaian(data.pakaian)
   const kegiatan = data.kegiatan.trim()
   const kegiatanUpper = kegiatan.toUpperCase()
   const hal = data.hal.trim()
+  const headerJudul = hal.replace(/\s*\n\s*/g, ' ')
   const nomor = data.nomor.trim()
 
   const eventRows = [
@@ -59,8 +60,9 @@ export function DocumentPreview({ data }) {
   const headerLines = (label) => (
     <div className="lh2">
       <div>{label}</div>
-      <div>Nota Dinas {hal}</div>
-      <div>Nomor: {nomor}</div>
+      <div>Nota Dinas {headerJudul}</div>
+      <div>Nomor&nbsp;&nbsp;: {nomor}</div>
+      <div>Tanggal: {data.tanggal.trim()}</div>
     </div>
   )
 
@@ -74,31 +76,20 @@ export function DocumentPreview({ data }) {
         {/* ------------------------------------------------------------ Halaman 1 */}
         <section className="page">
           <div className="lh">
-            <div>KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN REPUBLIK INDONESIA</div>
-            <div>DIREKTORAT JENDERAL PEMASYARAKATAN</div>
+            <div>
+              KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN REPUBLIK INDONESIA
+              <br />
+              DIREKTORAT JENDERAL PEMASYARAKATAN
+            </div>
             <div>KANTOR WILAYAH JAWA TENGAH</div>
             <div>RUMAH TAHANAN NEGARA KELAS IIB KEBUMEN</div>
-            <div className="lh-address">
-              Jalan Soekarno-Hatta No. 163 Kebumen, Kode Pos 54311
-            </div>
-            <div className="lh-address">
-              Telp. (0287) 381622 Fax. (0287) 383764 | Email: rutankbm163@yahoo.com
-            </div>
           </div>
-          <div className="rule-thick" />
           <div className="doc-title">NOTA DINAS</div>
+          <div className="doc-nomor">Nomor: {nomor}</div>
 
           <div className="hdrblock">
             <div className="hrow">
-              <span>Nomor</span>
-              <span>:</span>
-              <div className="hval nomor-line">
-                <span>{nomor}</span>
-                <span className="nomor-date">{data.tanggal.trim()}</span>
-              </div>
-            </div>
-            <div className="hrow">
-              <span>Yth.</span>
+              <span>Yth</span>
               <span>:</span>
               <div className="yth-list">
                 {yth.map((item, i) => (
@@ -111,25 +102,25 @@ export function DocumentPreview({ data }) {
             {[
               ['Dari', data.dari],
               ['Sifat', data.sifat],
+              ['Hal', data.hal],
               ['Lampiran', data.lampiran],
-              ['Hal', data.hal, true],
-            ].map(([label, value, bold]) => (
+              ['Tanggal', data.tanggal],
+            ].map(([label, value]) => (
               <div className="hrow" key={label}>
                 <span>{label}</span>
                 <span>:</span>
-                <span className={`hval${bold ? ' hval-bold' : ''}`}>{value.trim()}</span>
+                <span className="hval">{value.trim()}</span>
               </div>
             ))}
           </div>
 
-          <div className="rule-thin" />
+          <div className="rule-thick" />
 
           <p className="body after">
             Menindaklanjuti surat {data.surat_dari.trim()} Nomor {data.surat_nomor.trim()} tanggal{' '}
             {data.surat_tanggal.trim()} Hal {data.surat_hal.trim()} di lingkungan Kementerian
             Imigrasi dan Pemasyarakatan, bersama ini agar Bapak/Ibu {data.peserta.trim()} Rutan
-            Kelas IIB Kebumen untuk mengikuti kegiatan Upacara {kegiatan} yang akan dilaksanakan
-            pada:
+            Kelas IIB Kebumen untuk mengikuti kegiatan {kegiatan} yang akan dilaksanakan pada:
           </p>
 
           <div className="evs">
@@ -147,10 +138,9 @@ export function DocumentPreview({ data }) {
           </p>
 
           {data.ttdAktif && (
-            <div className="sig">
+            <div className="sig sig-page1">
               <div className="sig-left">{'${ttd_pengirim}'}</div>
               <div className="sig-right">
-                <div className="sig-jabatan">{data.ttd_jabatan.trim()}</div>
                 <img className="sig-logo" src={LOGO_SRC} alt="KEMENIMIPAS" />
                 <div className="sig-nama">{data.ttd_nama.trim()}</div>
               </div>
@@ -166,7 +156,7 @@ export function DocumentPreview({ data }) {
           <div className="ltitle">RUMAH TAHANAN NEGARA KELAS IIB KEBUMEN</div>
           <div className="sp15" />
           <div className="lintro">
-            Upacara {kegiatan} di Lingkungan Rumah Tahanan Negara Kelas IIB Kebumen Hari{' '}
+            Upacara {kegiatan} di Lingkungan Rumah Tahanan Negara Kelas IIB Kebumen. Hari{' '}
             {data.acara_hari.trim()}, Tanggal {data.acara_tanggal.trim()} Dimulai.
           </div>
           <div className="acara">
@@ -193,16 +183,26 @@ export function DocumentPreview({ data }) {
               <col style={{ width: '8.48cm' }} />
             </colgroup>
             <tbody>
-              {PETUGAS_LABELS.map((label, i) => (
-                <tr key={label}>
+              {petugas.map((item, i) => (
+                <tr key={i}>
                   <td className="pn">{i + 1}</td>
-                  <td className="pj">{label}</td>
+                  <td className="pj">{item.jabatan}</td>
                   <td className="pc">:</td>
-                  <td className="pv">{data.petugas[i]?.trim() ?? ''}</td>
+                  <td className="pv">{item.nama}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {data.ttdAktif && (
+            <div className="sig sig-lampiran">
+              <div className="sig-left">{'${ttd_pengirim}'}</div>
+              <div className="sig-right">
+                <div className="sig-jabatan">{data.ttd_jabatan.trim()}</div>
+                <img className="sig-logo" src={LOGO_SRC} alt="KEMENIMIPAS" />
+                <div className="sig-nama">{data.ttd_nama.trim()}</div>
+              </div>
+            </div>
+          )}
         </section>
       </div>
     </div>
