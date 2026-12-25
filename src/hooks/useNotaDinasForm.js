@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { EMPTY_DATA, PETUGAS_LABELS } from '../lib/defaults.js'
+import { EMPTY_DATA, PETUGAS_LABELS, createDefaultPetugas } from '../lib/defaults.js'
 import {
   DOCUMENT_STATUS,
   createDocumentId,
@@ -15,6 +15,22 @@ import { getMissingNotaDinasFields, SIFAT_OPTIONS } from '../lib/validateNotaDin
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
+function normalizePetugas(raw) {
+  if (!Array.isArray(raw)) return createDefaultPetugas()
+  return raw.map((item, index) => {
+    if (typeof item === 'string') {
+      return { jabatan: PETUGAS_LABELS[index] ?? '', nama: item }
+    }
+    if (item && typeof item === 'object') {
+      return {
+        jabatan: typeof item.jabatan === 'string' ? item.jabatan : '',
+        nama: typeof item.nama === 'string' ? item.nama : '',
+      }
+    }
+    return { jabatan: PETUGAS_LABELS[index] ?? '', nama: '' }
+  })
+}
+
 export function normalizeFormData(raw) {
   const source = raw && typeof raw === 'object' ? raw : {}
   return {
@@ -22,12 +38,10 @@ export function normalizeFormData(raw) {
     ...source,
     sifat: SIFAT_OPTIONS.includes(source.sifat) ? source.sifat : EMPTY_DATA.sifat,
     yth: Array.isArray(source.yth) ? source.yth : [...EMPTY_DATA.yth],
-    acara: Array.isArray(source.acara) ? source.acara : [...EMPTY_DATA.acara],
-    petugas: PETUGAS_LABELS.map((_, index) =>
-      typeof source.petugas?.[index] === 'string'
-        ? source.petugas[index]
-        : '',
-    ),
+    acara: Array.isArray(source.acara)
+      ? source.acara.map((item) => (typeof item === 'string' ? item : ''))
+      : [...EMPTY_DATA.acara],
+    petugas: normalizePetugas(source.petugas),
   }
 }
 
@@ -102,11 +116,37 @@ export function useNotaDinasForm(docId, document) {
     })
   }
 
-  const setPetugas = (index, value) => {
+  const setPetugasField = (index, field, value) => {
     setData((current) => ({
       ...current,
-      petugas: current.petugas.map((item, i) => (i === index ? value : item)),
+      petugas: current.petugas.map((item, i) =>
+        i === index ? { ...item, [field]: value } : item,
+      ),
     }))
+  }
+
+  const addPetugas = () => {
+    setData((current) => ({
+      ...current,
+      petugas: [...current.petugas, { jabatan: '', nama: '' }],
+    }))
+  }
+
+  const removePetugas = (index) => {
+    setData((current) => ({
+      ...current,
+      petugas: current.petugas.filter((_, i) => i !== index),
+    }))
+  }
+
+  const movePetugas = (index, direction) => {
+    setData((current) => {
+      const target = index + direction
+      if (target < 0 || target >= current.petugas.length) return current
+      const petugas = [...current.petugas]
+      ;[petugas[index], petugas[target]] = [petugas[target], petugas[index]]
+      return { ...current, petugas }
+    })
   }
 
   const resetToBlank = () => {
@@ -294,7 +334,10 @@ export function useNotaDinasForm(docId, document) {
     addListItem,
     removeListItem,
     moveListItem,
-    setPetugas,
+    setPetugasField,
+    addPetugas,
+    removePetugas,
+    movePetugas,
     resetToBlank,
     handleSaveDraft,
     handleDownload,

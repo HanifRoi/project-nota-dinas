@@ -1,4 +1,3 @@
-import { PETUGAS_LABELS } from './defaults.js'
 import { cleanAcara, cleanList } from './merge.js'
 
 export const SIFAT_OPTIONS = ['Sangat Segera', 'Segera', 'Penting', 'Biasa']
@@ -35,10 +34,15 @@ export function getMissingNotaDinasFields(data) {
     missing.push('Minimal satu susunan acara')
   }
 
-  PETUGAS_LABELS.forEach((label, index) => {
-    if (typeof data.petugas?.[index] !== 'string' || !data.petugas[index].trim()) {
-      missing.push(`Nama petugas: ${label}`)
-    }
+  const petugas = Array.isArray(data.petugas) ? data.petugas : []
+  if (petugas.length === 0) {
+    missing.push('Minimal satu petugas')
+  }
+  petugas.forEach((item, index) => {
+    const jabatan = typeof item?.jabatan === 'string' ? item.jabatan.trim() : ''
+    const nama = typeof item?.nama === 'string' ? item.nama.trim() : ''
+    if (!jabatan) missing.push(`Jabatan petugas baris ${index + 1}`)
+    if (!nama) missing.push(`Nama petugas: ${jabatan || `baris ${index + 1}`}`)
   })
 
   if (data.ttdAktif) {

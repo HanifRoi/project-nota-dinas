@@ -1,4 +1,4 @@
-/** Label jabatan tetap pada tabel Lampiran II (urutan sesuai template). */
+/** Label jabatan bawaan pada tabel Lampiran II (tetap dapat diubah pengguna). */
 export const PETUGAS_LABELS = [
   'Inspektur Upacara',
   'Perwira Upacara',
@@ -14,6 +14,10 @@ export const PETUGAS_LABELS = [
   'Dokumentasi dan Pelaporan',
   'Sound System',
 ]
+
+export function createDefaultPetugas() {
+  return PETUGAS_LABELS.map((jabatan) => ({ jabatan, nama: '' }))
+}
 
 export const EMPTY_DATA = {
   nomor: '',
@@ -35,7 +39,7 @@ export const EMPTY_DATA = {
   acara_tempat: '',
   pakaian: '',
   acara: [''],
-  petugas: PETUGAS_LABELS.map(() => ''),
+  petugas: createDefaultPetugas(),
   ttdAktif: false,
   ttd_jabatan: '',
   ttd_nama: '',

@@ -169,6 +169,7 @@ function CreateNotaDinasForm({ docId, document }) {
               value={data.tanggal}
               onChange={(value) => form.patch('tanggal', value)}
               placeholder="Contoh: 23 Desember 2026"
+              hint="Dipakai juga pada header Lampiran I & II."
             />
           </FormCard>
 
@@ -278,9 +279,15 @@ function CreateNotaDinasForm({ docId, document }) {
 
           <FormCard
             title="Susunan Petugas (Lampiran II)"
-            note="Label jabatan tetap; isi nama petugas (boleh lebih dari satu, satu nama per baris)."
+            note="Ubah jabatan, isi nama petugas (boleh lebih dari satu, satu nama per baris), atau tambah/hapus/urutkan baris."
           >
-            <PetugasEditor petugas={data.petugas} onChange={form.setPetugas} />
+            <PetugasEditor
+              petugas={data.petugas}
+              onChange={form.setPetugasField}
+              onAdd={form.addPetugas}
+              onMove={form.movePetugas}
+              onRemove={form.removePetugas}
+            />
           </FormCard>
 
           <SignatureSection
