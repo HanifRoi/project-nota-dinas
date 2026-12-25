@@ -19,16 +19,16 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Form baru dimulai kosong dengan placeholder petunjuk; **Reset Form** mengosongkan isian.
 - Draft tersimpan setelah pengguna memilih **Simpan Draft**.
 - Membuka dokumen tersimpan lewat `/buat-surat?doc=<id>`.
-- Cetak ulang atau unduh ulang dapat dilakukan setelah surat tersimpan maupun dari Riwayat;
-  surat berstatus Tercetak tidak diedit.
+- Cetak ulang atau unduh ulang tersedia dari form dan Riwayat; surat berstatus Tercetak tidak diedit.
 - Nomor surat pada dokumen terbit harus unik per akun (tanpa membedakan kapital dan spasi tepi),
   kecuali koreksi tertaut yang boleh memakai nomor asal atau nomor baru. Nomor koreksi yang baru
   tetap harus unik terhadap surat lain. Cetak ulang dari Riwayat tetap memakai arsip dan nomor yang sama.
 
 ### Riwayat
-- Menampilkan arsip dokumen terbit, dengan aksi detail, Word, PDF, koreksi tertaut, dan hapus
-  permanen untuk surat yang belum memiliki relasi koreksi atau pembatalan.
-- Penandaan pembatalan belum tersedia di SiNadi karena proses resminya berada di luar aplikasi.
+- Menampilkan arsip dokumen berstatus **Tercetak** dengan aksi detail, Word, PDF, dan koreksi tertaut.
+- Tidak ada aksi hapus di Riwayat agar arsip terbit dan relasi koreksi tetap terjaga.
+- Draft dapat dihapus dari halaman Draft; arsip terbit tidak diedit langsung.
+- Penandaan pembatalan baru belum tersedia di SiNadi.
 
 ### Dokumen Word & PDF
 - Dua template Word: dengan blok tanda tangan (memuat token `${ttd_pengirim}` untuk e-sign,
@@ -41,14 +41,14 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 
 | Modul | Status | Keterangan |
 | --- | --- | --- |
-| App shell & navigasi | Selesai | Sidebar, layout, routing |
+| App shell & navigasi | Selesai | Top navigation, layout, routing |
 | Dashboard | Selesai | Statistik, lima dokumen terbaru, modal detail |
 | Buat Nota Dinas | Selesai | Form kosong, pratinjau, simpan draft, unduh Word, cetak PDF |
 | Penyimpanan data | Selesai | Supabase Auth, Database, dan Row Level Security |
 | Halaman Draft | Selesai | Lanjutkan dan hapus draft |
 | Halaman Riwayat | Selesai | Arsip tetap, cetak ulang, ekspor Word/PDF, koreksi tertaut |
 | Jenis surat lain | Belum | Undangan, Keterangan, Tugas |
-| Dark mode | Selesai | Toggle Light/Dark dengan preferensi tema tersimpan |
+| Dark mode | Selesai | Toggle tema Light/Dark di top navigation; preferensi disimpan |
 
 ## Teknologi
 
@@ -83,7 +83,7 @@ npm run lint     # cek ESLint
 
 ## Penyimpanan data
 
-Data dokumen dan akun disimpan di Supabase. Form baru dimulai kosong; isian hanya masuk ke database setelah pengguna memilih **Simpan Draft**, mengunduh Word, atau membuka dialog cetak.
+Data akun dan dokumen disimpan di Supabase. Form baru dimulai kosong; data masuk ke database setelah memilih **Simpan Draft**, **Unduh Word**, atau melanjutkan aksi cetak.
 
 - `documents` — tabel Supabase untuk data Nota Dinas dan metadata arsip.
 - `document_cancellations` — catatan lama yang sudah tersimpan tetap ditampilkan; pencatatan baru
@@ -99,7 +99,8 @@ sesuai urutan. Pastikan setiap query berhasil sebelum menjalankan file berikutny
 3. `supabase/migrations/202612230002_unique_issued_document_numbers.sql`
 4. `supabase/migrations/202612230003_allow_same_number_for_corrections.sql`
 5. `supabase/migrations/202612230004_allow_editing_correction_number.sql`
-6. `supabase/migrations/202612240001_allow_deleting_unlinked_issued_documents.sql`
+
+Migrasi `202612240001_allow_deleting_unlinked_issued_documents.sql` sudah dihapus dari repo bersama fitur hapus Riwayat; jangan jalankan dari catatan lama.
 
 Alur simpan dari halaman Buat Nota Dinas:
 
@@ -133,8 +134,7 @@ nota-dinas/
     layouts/
       AppLayout.jsx
     components/
-      layout/Sidebar.jsx
-      common/ComingSoon.jsx
+      layout/TopNavigation.jsx
       dashboard/
         StatCard.jsx
         StatusBadge.jsx
@@ -157,7 +157,7 @@ nota-dinas/
       useNotaDinasForm.js       # state form dan aksi simpan/unduh/cetak
     lib/
       defaults.js               # data awal dan label petugas
-      documents.js              # store localStorage, statistik, tanggal
+      documents.js              # API Supabase dokumen, status arsip, tanggal
       merge.js                  # pemetaan data, generate DOCX, unduhan
     pages/
       DashboardPage.jsx
@@ -171,14 +171,13 @@ nota-dinas/
 ## Verifikasi
 
 - `npm run lint` dan `npm run build` berhasil.
-- Generate DOCX dengan dan tanpa blok tanda tangan terbuka sebagai 3 halaman di Word.
-- Cetak dari browser (Chrome) menghasilkan 3 halaman A4: Nota Dinas, Lampiran I, Lampiran II.
-- Alur utama sudah dicoba: simpan draft, unduh Word, dashboard terbarui, modal detail,
-  buka dokumen di form, dan hapus dokumen.
+- Generate DOCX dengan dan tanpa blok tanda tangan sebelumnya terbuka sebagai 3 halaman di Word; jarak tanda tangan baru diubah dan perlu dirender ulang untuk memastikan pagination.
+- Cetak dari browser (Chrome) sebelumnya menghasilkan 3 halaman A4: Nota Dinas, Lampiran I, Lampiran II; perubahan spacing terbaru perlu diverifikasi ulang.
+- Alur simpan draft, unduh Word/PDF, detail, dan koreksi tertaut sudah divalidasi pada iterasi sebelumnya.
+- Tidak ada test files di repo saat ini; selalu jalankan lint/build dan uji alur yang disentuh.
 
 ## Rencana berikutnya
 
-- **Draft**: daftar dokumen berstatus draft, buka di form, dan hapus.
-- **History**: daftar dokumen tercetak dengan pencarian dan filter.
-- **Supabase**: autentikasi, database dokumen, storage file, dan penomoran surat.
-- **Jenis surat lain**: Surat Undangan, Surat Keterangan, dan Surat Tugas.
+- Jika menambah jenis surat, lanjutkan pola form, pratinjau, template DOCX, dan validasi yang sudah ada.
+- Pertimbangkan test integrasi untuk alur simpan/koreksi dan migrasi nomor; repo saat ini belum memiliki test files.
+- Jangan tambahkan hapus arsip ke Riwayat tanpa keputusan pengguna dan desain relasi yang jelas.
