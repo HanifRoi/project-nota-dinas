@@ -22,7 +22,8 @@ export function SignatureSection({
           <span className="text-xs font-semibold text-gray-950">Tampilkan blok tanda tangan</span>
           <span className="text-[11px] leading-4 text-zinc-500">
             Memuat teks <code className="rounded bg-slate-100 px-1 py-0.5">{'${ttd_pengirim}'}</code>{' '}
-            (diisi sistem e-sign), jabatan, logo KEMENIMIPAS, dan nama penanda tangan.
+            (diisi sistem e-sign), logo KEMENIMIPAS, dan nama penanda tangan pada halaman 1 serta
+            Lampiran II. Jabatan penanda tangan tampil pada blok tanda tangan Lampiran II.
           </span>
         </span>
       </label>

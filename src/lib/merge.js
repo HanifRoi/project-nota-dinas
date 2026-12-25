@@ -1,8 +1,24 @@
 import { createReport } from 'docx-templates'
 import JSZip from 'jszip'
+import { PETUGAS_LABELS } from './defaults.js'
 
 export function cleanList(items) {
   return items.map((s) => s.trim()).filter(Boolean)
+}
+
+/** Petugas: jabatan satu baris; nama multi-baris dipertahankan. */
+export function cleanPetugas(items) {
+  return (Array.isArray(items) ? items : []).map((item, index) => {
+    if (typeof item === 'string') {
+      return { jabatan: PETUGAS_LABELS[index] ?? '', nama: item.trim() }
+    }
+    const jabatan = typeof item?.jabatan === 'string' ? item.jabatan : ''
+    const nama = typeof item?.nama === 'string' ? item.nama : ''
+    return {
+      jabatan: jabatan.replace(/\s*\n\s*/g, ' ').trim(),
+      nama: nama.trim(),
+    }
+  })
 }
 
 /** Item acara: multi-baris dipertahankan; tiap baris dirapikan. */
@@ -60,12 +76,10 @@ export function toMergeData(d) {
     pakaian_utama: pakaian[0] ?? '',
     pakaian_lain: pakaian.slice(1),
     acara: cleanAcara(d.acara),
+    petugas: cleanPetugas(d.petugas),
     ttd_jabatan: d.ttd_jabatan.trim(),
     ttd_nama: d.ttd_nama.trim(),
   }
-  d.petugas.forEach((nama, i) => {
-    data[`petugas_${i + 1}`] = nama.trim()
-  })
   return data
 }
 
@@ -107,32 +121,19 @@ export async function generateDocx(d) {
   })
 
   const zip = await JSZip.loadAsync(merged)
-  const documentFile = zip.file('word/document.xml')
-  if (documentFile) {
-    let documentXml = await documentFile.async('string')
-    const signatureTokenIndex = documentXml.indexOf('${ttd_pengirim}')
-    if (signatureTokenIndex >= 0) {
-      const signatureTableStart = documentXml.lastIndexOf('<w:tbl', signatureTokenIndex)
-      if (signatureTableStart >= 0) {
-        const signatureSpacer =
-          '<w:p><w:pPr><w:spacing w:before="1200" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
-        documentXml =
-          documentXml.slice(0, signatureTableStart) +
-          signatureSpacer +
-          documentXml.slice(signatureTableStart)
-        zip.file('word/document.xml', documentXml)
-      }
-    }
-  }
 
   const headerJudul = escapeXml(String(data.header_judul ?? ''))
   const nomor = escapeXml(String(data.nomor ?? ''))
+  const tanggal = escapeXml(String(data.tanggal ?? ''))
   const headerNames = Object.keys(zip.files).filter((name) => /^word\/header\d*\.xml$/.test(name))
   for (const name of headerNames) {
     const file = zip.file(name)
     if (!file) continue
     let xml = await file.async('string')
-    xml = xml.replaceAll('+++header_judul+++', headerJudul).replaceAll('+++nomor+++', nomor)
+    xml = xml
+      .replaceAll('+++header_judul+++', headerJudul)
+      .replaceAll('+++nomor+++', nomor)
+      .replaceAll('+++tanggal+++', tanggal)
     zip.file(name, xml)
   }
 
