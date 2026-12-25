@@ -13,7 +13,8 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 
 ### Buat Nota Dinas (`/buat-surat`)
 - Form lengkap: identitas surat, daftar Yth yang bisa ditambah/diurutkan/dihapus, isi surat,
-  susunan acara (Lampiran I), susunan petugas (Lampiran II), dan blok tanda tangan.
+  susunan acara (Lampiran I), susunan petugas (Lampiran II) dengan jabatan yang bisa diubah
+  serta baris yang bisa ditambah/diurutkan/dihapus, dan blok tanda tangan.
 - Pratinjau A4 tiga halaman yang diperbarui langsung mengikuti isian.
 - **Simpan Draft**, **Unduh Word (.docx)**, dan **Cetak / Simpan PDF**.
 - Form baru dimulai kosong dengan placeholder petunjuk; **Reset Form** mengosongkan isian.
@@ -31,10 +32,12 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Penandaan pembatalan baru belum tersedia di SiNadi.
 
 ### Dokumen Word & PDF
-- Dua template Word: dengan blok tanda tangan (memuat token `${ttd_pengirim}` untuk e-sign,
-  jabatan, logo, dan nama) dan tanpa blok tanda tangan.
-- Placeholder diisi otomatis. Header Lampiran I & II mengikuti judul dari kolom **Hal** dan
-  nomor dari kolom **Nomor**.
+- Dua template Word tiga halaman A4: dengan blok tanda tangan di halaman 1 dan Lampiran II
+  (memuat token `${ttd_pengirim}` untuk e-sign, logo, dan nama; jabatan tampil pada Lampiran II)
+  serta template tanpa blok tanda tangan.
+- Placeholder diisi otomatis. Header Lampiran I & II mengikuti judul dari kolom **Hal**, nomor
+  dari kolom **Nomor**, dan tanggal dari kolom **Tanggal**. Tabel petugas Lampiran II mengikuti
+  jumlah dan urutan baris di form.
 - Pratinjau memakai layout A4 yang sama dengan hasil cetak, dengan `@page` A4 tanpa margin.
 
 ## Status pengembangan
@@ -171,8 +174,8 @@ nota-dinas/
 ## Verifikasi
 
 - `npm run lint` dan `npm run build` berhasil.
-- Generate DOCX dengan dan tanpa blok tanda tangan sebelumnya terbuka sebagai 3 halaman di Word; jarak tanda tangan baru diubah dan perlu dirender ulang untuk memastikan pagination.
-- Cetak dari browser (Chrome) sebelumnya menghasilkan 3 halaman A4: Nota Dinas, Lampiran I, Lampiran II; perubahan spacing terbaru perlu diverifikasi ulang.
+- Generate DOCX dengan dan tanpa blok tanda tangan dirender Word sebagai 3 halaman A4: Nota Dinas, Lampiran I, Lampiran II, dengan token `${ttd_pengirim}` di halaman 1 dan Lampiran II.
+- Cetak dari browser (Chrome) menghasilkan 3 halaman A4 yang sama: Nota Dinas, Lampiran I, Lampiran II.
 - Alur simpan draft, unduh Word/PDF, detail, dan koreksi tertaut sudah divalidasi pada iterasi sebelumnya.
 - Tidak ada test files di repo saat ini; selalu jalankan lint/build dan uji alur yang disentuh.
 
