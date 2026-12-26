@@ -15,9 +15,11 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Form lengkap: identitas surat, daftar Yth yang bisa ditambah/diurutkan/dihapus, isi surat,
   susunan acara (Lampiran I), susunan petugas (Lampiran II) dengan jabatan yang bisa diubah
   serta baris yang bisa ditambah/diurutkan/dihapus, dan blok tanda tangan.
+- Form baru dan **Reset Form** sudah memuat susunan acara bawaan (17 item) serta jabatan dan nama
+  penanda tangan bawaan (`Kepala Rutan,` / `HERI MUJIONO`); semua item tetap bisa diedit,
+  dihapus, ditambah, dan diurutkan. Isian lain tetap kosong dengan placeholder petunjuk.
 - Pratinjau A4 tiga halaman yang diperbarui langsung mengikuti isian.
 - **Simpan Draft**, **Unduh Word (.docx)**, dan **Cetak / Simpan PDF**.
-- Form baru dimulai kosong dengan placeholder petunjuk; **Reset Form** mengosongkan isian.
 - Draft tersimpan setelah pengguna memilih **Simpan Draft**.
 - Membuka dokumen tersimpan lewat `/buat-surat?doc=<id>`.
 - Cetak ulang atau unduh ulang tersedia dari form dan Riwayat; surat berstatus Tercetak tidak diedit.
@@ -34,7 +36,7 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 ### Dokumen Word & PDF
 - Dua template Word tiga halaman A4: dengan blok tanda tangan di halaman 1 dan Lampiran II
   (memuat token `${ttd_pengirim}` untuk e-sign, logo, dan nama; jabatan tampil pada Lampiran II)
-  serta template tanpa blok tanda tangan.
+  serta template tanpa blok tanda tangan. Judul Lampiran II memakai jarak baris 1.5.
 - Placeholder diisi otomatis. Header Lampiran I & II mengikuti judul dari kolom **Hal**, nomor
   dari kolom **Nomor**, dan tanggal dari kolom **Tanggal**. Tabel petugas Lampiran II mengikuti
   jumlah dan urutan baris di form.
@@ -46,7 +48,7 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 | --- | --- | --- |
 | App shell & navigasi | Selesai | Top navigation, layout, routing |
 | Dashboard | Selesai | Statistik, lima dokumen terbaru, modal detail |
-| Buat Nota Dinas | Selesai | Form kosong, pratinjau, simpan draft, unduh Word, cetak PDF |
+| Buat Nota Dinas | Selesai | Form dengan default acara & tanda tangan, pratinjau, simpan draft, unduh Word, cetak PDF |
 | Penyimpanan data | Selesai | Supabase Auth, Database, dan Row Level Security |
 | Halaman Draft | Selesai | Lanjutkan dan hapus draft |
 | Halaman Riwayat | Selesai | Arsip tetap, cetak ulang, ekspor Word/PDF, koreksi tertaut |
