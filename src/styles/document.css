@@ -133,10 +133,17 @@
   line-height: 20.7pt;
   white-space: pre-line;
 }
-.doc-pages .page .sig-logo {
+.doc-pages .page .sig-logo,
+.doc-pages .page .sig-logo-space {
   display: block;
   width: 5.74cm;
+  margin-left: -2pt;
+}
+.doc-pages .page .sig-logo {
   height: auto;
+}
+.doc-pages .page .sig-logo-space {
+  aspect-ratio: 284 / 98;
 }
 .doc-pages .page .sig-nama {
   line-height: 20.7pt;

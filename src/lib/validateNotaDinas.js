@@ -45,13 +45,11 @@ export function getMissingNotaDinasFields(data) {
     if (!nama) missing.push(`Nama petugas: ${jabatan || `baris ${index + 1}`}`)
   })
 
-  if (data.ttdAktif) {
-    if (typeof data.ttd_jabatan !== 'string' || !data.ttd_jabatan.trim()) {
-      missing.push('Jabatan penanda tangan')
-    }
-    if (typeof data.ttd_nama !== 'string' || !data.ttd_nama.trim()) {
-      missing.push('Nama penanda tangan')
-    }
+  if (typeof data.ttd_jabatan !== 'string' || !data.ttd_jabatan.trim()) {
+    missing.push('Jabatan penanda tangan')
+  }
+  if (typeof data.ttd_nama !== 'string' || !data.ttd_nama.trim()) {
+    missing.push('Nama penanda tangan')
   }
 
   return missing

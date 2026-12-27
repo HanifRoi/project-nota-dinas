@@ -137,15 +137,17 @@ export function DocumentPreview({ data }) {
             jawab. Atas kehadiran Bapak/Ibu diucapkan terima kasih.
           </p>
 
-          {data.ttdAktif && (
-            <div className="sig sig-page1">
-              <div className="sig-left">{'${ttd_pengirim}'}</div>
-              <div className="sig-right">
+          <div className="sig sig-page1">
+            <div className="sig-left">{data.ttdAktif ? '${ttd_pengirim}' : ''}</div>
+            <div className="sig-right">
+              {data.ttdAktif ? (
                 <img className="sig-logo" src={LOGO_SRC} alt="KEMENIMIPAS" />
-                <div className="sig-nama">{data.ttd_nama.trim()}</div>
-              </div>
+              ) : (
+                <div className="sig-logo-space" aria-hidden="true" />
+              )}
+              <div className="sig-nama">{data.ttd_nama.trim()}</div>
             </div>
-          )}
+          </div>
         </section>
 
         {/* ------------------------------------------------------------ Halaman 2 */}
@@ -193,16 +195,18 @@ export function DocumentPreview({ data }) {
               ))}
             </tbody>
           </table>
-          {data.ttdAktif && (
-            <div className="sig sig-lampiran">
-              <div className="sig-left">{'${ttd_pengirim}'}</div>
-              <div className="sig-right">
-                <div className="sig-jabatan">{data.ttd_jabatan.trim()}</div>
+          <div className="sig sig-lampiran">
+            <div className="sig-left">{data.ttdAktif ? '${ttd_pengirim}' : ''}</div>
+            <div className="sig-right">
+              <div className="sig-jabatan">{data.ttd_jabatan.trim()}</div>
+              {data.ttdAktif ? (
                 <img className="sig-logo" src={LOGO_SRC} alt="KEMENIMIPAS" />
-                <div className="sig-nama">{data.ttd_nama.trim()}</div>
-              </div>
+              ) : (
+                <div className="sig-logo-space" aria-hidden="true" />
+              )}
+              <div className="sig-nama">{data.ttd_nama.trim()}</div>
             </div>
-          )}
+          </div>
         </section>
       </div>
     </div>
