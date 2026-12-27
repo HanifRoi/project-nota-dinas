@@ -15,6 +15,9 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Form lengkap: identitas surat, daftar Yth yang bisa ditambah/diurutkan/dihapus, isi surat,
   susunan acara (Lampiran I), susunan petugas (Lampiran II) dengan jabatan yang bisa diubah
   serta baris yang bisa ditambah/diurutkan/dihapus, dan blok tanda tangan.
+- Centang **Tampilkan e-sign dan logo KEMENIMIPAS** hanya mengatur tampilnya teks
+  `${ttd_pengirim}` di kiri dan logo KEMENIMIPAS. Jika dimatikan, jabatan dan nama penanda
+  tangan tetap tampil di halaman 1 serta Lampiran II.
 - Form baru dan **Reset Form** sudah memuat susunan acara bawaan (17 item) serta jabatan dan nama
   penanda tangan bawaan (`Kepala Rutan,` / `HERI MUJIONO`); semua item tetap bisa diedit,
   dihapus, ditambah, dan diurutkan. Isian lain tetap kosong dengan placeholder petunjuk.
@@ -34,9 +37,9 @@ Dibangun dengan React 19, Vite, Tailwind CSS v4, dan font Poppins menggunakan Ja
 - Penandaan pembatalan baru belum tersedia di SiNadi.
 
 ### Dokumen Word & PDF
-- Dua template Word tiga halaman A4: dengan blok tanda tangan di halaman 1 dan Lampiran II
-  (memuat token `${ttd_pengirim}` untuk e-sign, logo, dan nama; jabatan tampil pada Lampiran II)
-  serta template tanpa blok tanda tangan. Judul Lampiran II memakai jarak baris 1.5.
+- Dua template Word tiga halaman A4 dengan jabatan dan nama penanda tangan di halaman 1 serta
+  Lampiran II: versi dengan token `${ttd_pengirim}` untuk e-sign dan logo KEMENIMIPAS, serta
+  versi tanpa keduanya (nama dan jabatan tetap tampil). Judul Lampiran II memakai jarak baris 1.5.
 - Placeholder diisi otomatis. Header Lampiran I & II mengikuti judul dari kolom **Hal**, nomor
   dari kolom **Nomor**, dan tanggal dari kolom **Tanggal**. Tabel petugas Lampiran II mengikuti
   jumlah dan urutan baris di form.
